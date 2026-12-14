@@ -10,13 +10,18 @@ scripts/test-boot.sh
 flavor/distro.sh
 overlay/etc/issue
 overlay/etc/motd
+overlay/etc/kixu/dialogrc
+overlay/usr/local/bin/kixu
+overlay/usr/local/bin/kixu-ui
 overlay/usr/local/bin/kixu-info
 overlay/usr/local/bin/kixu-check
 overlay/usr/local/bin/kixu-save
 overlay/usr/share/kixu/examples/hello.c
 overlay/usr/share/kixu/examples/hello.cpp
 docs/usb-persistence.md
+docs/terminal-interface.md
 tests/test-samples.sh
+tests/test-ui.sh
 "
 
 for file in $required_files; do
@@ -27,7 +32,8 @@ for file in $required_files; do
 done
 
 for script in scripts/build-iso.sh scripts/check-source.sh scripts/verify-iso.sh scripts/test-boot.sh \
-    flavor/distro.sh tests/test-samples.sh \
+    flavor/distro.sh tests/test-samples.sh tests/test-ui.sh \
+    overlay/usr/local/bin/kixu overlay/usr/local/bin/kixu-ui \
     overlay/usr/local/bin/kixu-info overlay/usr/local/bin/kixu-check overlay/usr/local/bin/kixu-save
 do
     sh -n "$ROOT/$script"
