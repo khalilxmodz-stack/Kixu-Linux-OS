@@ -40,10 +40,28 @@ if ! grep -Fqx 'search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root' 
     exit 1
 fi
 
-for item in "usr/bin/hcc" "usr/include/tos.HH" "usr/lib/libtos.a" "usr/share/doc/hcc/COPYING"; do
-    target="$TMP_VERIFY/${item##*/}"
-    if ! xorriso -osirrox on -indev "$ISO" -extract "/$item" "$target" >/dev/null 2>&1 || [ ! -s "$target" ]; then
-        echo "ERROR: HolyC compiler/runtime file missing from ISO: /$item" >&2
+# SliTaz stores the live root filesystem inside /boot/rootfs.gz,
+# not as ordinary directories at the ISO root. Our flavor uses xz compression.
+if ! xorriso -osirrox on -indev "$ISO" -extract /boot/rootfs.gz "$TMP_VERIFY/rootfs.xz" >/dev/null 2>&1; then
+    echo "ERROR: could not extract /boot/rootfs.gz from the ISO." >&2
+    exit 1
+fi
+mkdir -p "$TMP_VERIFY/rootfs"
+if ! (
+    cd "$TMP_VERIFY/rootfs"
+    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet \
+        ./usr/bin/hcc \
+        ./usr/include/tos.HH \
+        ./usr/lib/libtos.a \
+        ./usr/share/doc/hcc/COPYING
+); then
+    echo "ERROR: could not inspect the compressed SliTaz root filesystem." >&2
+    exit 1
+fi
+
+for item in usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/COPYING; do
+    if [ ! -s "$TMP_VERIFY/rootfs/$item" ]; then
+        echo "ERROR: HolyC compiler/runtime file missing from ISO rootfs: /$item" >&2
         exit 1
     fi
 done
