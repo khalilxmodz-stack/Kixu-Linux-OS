@@ -1,75 +1,83 @@
 # Kixu Linux
 
-**Kixu Linux** is a lightweight, terminal-only Linux environment for C and C++ development.
+**Kixu Linux** is a lightweight, terminal-first Linux environment for C and C++ development.
 
-The next milestone is **Kixu Linux Alpha 0.2**, based on the SliTaz 5.1 x86_64 text-mode flavor.
+The development target is **Kixu Linux Alpha 0.2**, based on the SliTaz 5.1 x86_64 text-mode flavor.
 
-## Design
+## Kixu Terminal Studio
 
-Kixu does not install X11, Wayland, a desktop environment, or a graphical window manager. Its main workspace is a full-screen terminal interface called **Kixu Terminal Studio**.
+Kixu stays a real text-mode system: no X11, Wayland, graphical desktop, or window manager is installed. Its main workspace is a full-screen keyboard-driven terminal interface built with \`dialog\`.
 
-Terminal Studio uses a black background, cyan highlights, a compact title bar and keyboard-driven menus. Its visual direction takes inspiration from the dark macOS Terminal aesthetic while remaining a native text interface.
+The visual language is inspired by macOS Terminal: a clean black interface, compact status line, restrained accent colors, clear sections, and keyboard-first navigation. It is not a graphical macOS clone.
 
-Start it from the normal shell:
+Launch it with:
 
-```sh
+\`\`\`sh
 kixu
-```
+\`\`\`
 
-See [docs/terminal-interface.md](docs/terminal-interface.md).
+### Main menu
+
+- **Vim** — launch the Vim editor.
+- **C / C++ project creation** — starter source files and Makefiles in \`~/projects\`.
+- **File Manager** — browse directories, view files, and edit them in Vim.
+- **Project Explorer** — inspect projects and open project files.
+- **Build** — compile a selected project with Make.
+- **System Monitor** — CPU sampling, RAM use, filesystem capacity, uptime and load.
+- **Appearance & Theme Settings** — Midnight (cyan), Amber, or Forest (green). The choice is saved in \`~/.config/kixu/theme\`.
+- **Status line** — local time, battery percentage when exposed by the kernel, and USB device count.
+
+Battery and USB values depend on hardware/kernel reporting. Missing values are shown as unavailable, not guessed.
+
+### Keyboard
+
+Use Up/Down to move, Enter to select, and Escape to return. Choose **Exit to normal shell** to leave Terminal Studio. Normal Linux commands remain available.
 
 ## Development tools
 
-- Vim editor.
-- GCC and G++ from the SliTaz toolchain.
-- Make and Binutils.
-- Dialog for the full-screen terminal interface.
-- Starter project templates for C and C++.
-
-Terminal Studio can create starter projects, open source files in Vim, build Makefile projects, and check the compiler toolchain. Projects are stored in `~/projects`.
+- Vim
+- GCC and G++ from the SliTaz toolchain
+- Make and Binutils
+- Dialog for the terminal interface
+- C and C++ starter templates
 
 ## Boot and USB
 
-- x86_64 hybrid ISO, built for BIOS and UEFI by SliTaz Metier.
-- QEMU BIOS serial-console smoke test in GitHub Actions.
-- USB installation with persistent `/home` via SliTaz Tazinst Frugal mode.
+- x86_64 hybrid ISO built using SliTaz Metier.
+- GitHub Actions source checks, C/C++ sample compilation, terminal UI validation, ISO validation, and QEMU BIOS serial-console smoke test.
+- USB installation with persistent \`/home\` via SliTaz Tazinst Frugal mode.
 
-Writing the live ISO to USB alone does not preserve files. A separate Frugal installation is required and erases the selected USB disk. Read [docs/usb-persistence.md](docs/usb-persistence.md) before preparing a USB drive.
+Writing a live ISO to USB does not by itself preserve files. A separate Frugal installation is required and erases the selected USB disk. Read [docs/usb-persistence.md](docs/usb-persistence.md) first.
 
 ## Build locally
 
-On a Debian/Ubuntu x86_64 build host, install:
+On Debian/Ubuntu x86_64:
 
-```sh
+\`\`\`sh
 sudo apt-get update
-sudo apt-get install -y mercurial curl cpio gzip xz-utils xorriso mtools
-```
+sudo apt-get install -y mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86 dialog
+sh scripts/check-source.sh
+sh tests/test-samples.sh
+sh tests/test-ui.sh
+sh scripts/build-iso.sh
+sh scripts/verify-iso.sh
+sh scripts/test-boot.sh
+\`\`\`
 
-Then run:
-
-```sh
-./scripts/check-source.sh
-./tests/test-samples.sh
-./tests/test-ui.sh
-./scripts/build-iso.sh
-./scripts/verify-iso.sh
-./scripts/test-boot.sh
-```
-
-The first build downloads the SliTaz Metier and flavor sources plus required binary packages. Output is written to `dist/`.
+Output is written to \`dist/\`. The first build downloads SliTaz Metier, flavor sources, and required packages.
 
 ## GitHub Actions
 
-Every push to `main` and manual workflow dispatch runs source checks, compiles C/C++ examples, validates the Terminal Studio interface, builds the ISO, checks its package manifest and boot files, and runs a BIOS boot smoke test in QEMU. The ISO and logs are uploaded as artifacts even when the boot test fails, to aid diagnosis.
+Every push to \`main\` and manual dispatch runs source checks, compiles C/C++ samples, validates Terminal Studio, builds the ISO, validates its package manifest and boot files, and runs a BIOS boot smoke test in QEMU. Artifacts are uploaded when an ISO was produced.
 
 ## Repository layout
 
-- `scripts/` — build, validation and boot-test scripts.
-- `flavor/` — SliTaz build hook.
-- `overlay/` — Kixu files installed into the live root filesystem.
-- `docs/` — terminal interface and USB persistence notes.
-- `tests/` — source, C/C++, and Terminal Studio checks.
+- \`scripts/\` — build, validation and boot-test scripts.
+- \`flavor/\` — SliTaz build hook.
+- \`overlay/\` — files installed into the live root filesystem.
+- \`docs/\` — terminal interface and USB persistence documentation.
+- \`tests/\` — source, C/C++, and Terminal Studio checks.
 
 ## Status
 
-Early development. CI validation does not replace testing on physical BIOS and UEFI machines.
+Early development. CI validation does not replace testing on physical BIOS and UEFI hardware.

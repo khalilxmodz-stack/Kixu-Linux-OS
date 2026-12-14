@@ -1,32 +1,30 @@
 # Kixu Terminal Studio
 
-Kixu stays a text-mode Linux system. It does not install X11, Wayland, a desktop environment, or a graphical window manager.
+Kixu is a text-mode Linux system. Terminal Studio is a full-screen TUI built with \`dialog\`; it does not start X11, Wayland, or a graphical desktop.
 
-The visual shell is a full-screen terminal user interface built with SliTaz's `dialog` package. It uses a black background, cyan highlights, a compact top title and keyboard-driven menus. It is inspired by the restrained dark appearance of macOS Terminal, while remaining a native text interface.
+## Launch and navigation
 
-## Start
+Run \`kixu\` from a shell. Use Up/Down and Enter to navigate; Escape returns to the previous menu. Exit returns to the ordinary shell.
 
-At the shell prompt, run:
+## Workspace tools
 
-```sh
-kixu
-```
+- Vim editor and C/C++ project templates.
+- File Manager for directory browsing, file viewing, and editing in Vim.
+- Project Explorer rooted at \`~/projects\`.
+- Make-based project builds.
+- System Monitor reading \`/proc/stat\`, \`/proc/meminfo\`, \`/proc/loadavg\`, \`df\`, and uptime.
+- Appearance settings with Midnight/Cyan, Amber, and Forest/Green accent palettes.
 
-Or run `kixu-ui` directly.
+## Status line and hardware
 
-## Included actions
+The backtitle status line shows local time, battery capacity when a \`/sys/class/power_supply/BAT*\` device is available, and the number of USB device entries exposing \`idVendor\` under \`/sys/bus/usb/devices\`.
 
-- Open Vim.
-- Create starter C and C++ projects.
-- Open a source file in Vim.
-- Build a project with Make.
-- Check the GCC/G++ toolchain.
-- View system information and keyboard help.
+The monitor lists USB vendor/product IDs when exposed by the kernel. Hardware fields are conditional: systems without a battery or with limited USB sysfs support show an unavailable/empty state.
 
-Projects are created in `~/projects`. The starter Makefiles use GCC for C and G++ for C++.
+## Theme persistence
 
-Press Escape to leave a menu. Choose **Exit to normal shell** to return to the regular command prompt. The interface does not replace the shell: all normal Linux commands remain available.
+The global default is \`/etc/kixu/dialogrc\`. The selected theme name is saved to \`~/.config/kixu/theme\`. At launch, Terminal Studio copies the default dialog theme to user config and changes the accent color, preserving preferences without changing system files.
 
-## Theme
+## Requirements
 
-The global dialog theme is installed at `/etc/kixu/dialogrc`. It uses black panels, cyan borders and selection highlights, and white text. No graphical desktop or GPU acceleration is required.
+The \`dialog\`, \`vim\`, \`make\`, \`gcc\`, and \`g++\` commands are supplied by the Kixu flavor packages. Procfs/sysfs and \`df\` provide monitoring data.
