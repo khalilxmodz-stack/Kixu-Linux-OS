@@ -1,0 +1,232 @@
+#!/bin/sh
+set -u
+
+DIALOG_BIN=$(command -v dialog 2>/dev/null || true)
+if [ -z "$DIALOG_BIN" ]; then
+    printf '%s\n' "Kixu Terminal Studio needs the dialog package."
+    printf '%s\n' "Run as root: spk-add dialog"
+    exit 1
+fi
+
+if [ -z "${HOME:-}" ]; then
+    HOME="/root"
+    export HOME
+fi
+
+PROJECTS="$HOME/projects"
+mkdir -p "$PROJECTS"
+DIALOGRC="/etc/kixu/dialogrc"
+export DIALOGRC
+
+if [ -z "${TERM:-}" ] || [ "$TERM" = "dumb" ]; then
+    TERM="linux"
+    export TERM
+fi
+
+APP_TITLE="KIXU TERMINAL STUDIO"
+APP_BACKTITLE="o  o  o     KIXU LINUX   /   TERMINAL STUDIO"
+
+show_message() {
+    "$DIALOG_BIN" --clear --no-shadow --title "$APP_TITLE" --msgbox "$1" 10 68
+}
+
+show_file() {
+    file=$1
+    title=$2
+    "$DIALOG_BIN" --clear --no-shadow --title "$title" --textbox "$file" 22 76
+}
+
+make_project() {
+    kind=$1
+    default_name=$2
+    name=$("$DIALOG_BIN" --clear --no-shadow --title "NEW $kind PROJECT" \
+        --inputbox "Project name (letters, numbers, _ and - only):" 10 70 "$default_name" 2>&1 >/dev/tty) || return 0
+
+    case "$name" in
+        ""|*[!A-Za-z0-9_-]*)
+            show_message "Invalid project name. Use only letters, numbers, underscore and hyphen."
+            return 0
+            ;;
+    esac
+
+    directory="$PROJECTS/$name"
+    if [ -e "$directory" ]; then
+        show_message "That project already exists:\n$directory"
+        return 0
+    fi
+
+    mkdir -p "$directory"
+    if [ "$kind" = "C" ]; then
+        cat > "$directory/main.c" <<'C_SOURCE'
+#include <stdio.h>
+
+int main(void)
+{
+    puts("Hello from Kixu Linux!");
+    return 0;
+}
+C_SOURCE
+        cat > "$directory/Makefile" <<'C_MAKE'
+CC = gcc
+CFLAGS = -Wall -Wextra -O2
+TARGET = app
+
+all: $(TARGET)
+
+$(TARGET): main.c
+	$(CC) $(CFLAGS) main.c -o $(TARGET)
+
+clean:
+	rm -f $(TARGET)
+
+.PHONY: all clean
+C_MAKE
+    else
+        cat > "$directory/main.cpp" <<'CPP_SOURCE'
+#include <iostream>
+
+int main()
+{
+    std::cout << "Hello from Kixu Linux!" << std::endl;
+    return 0;
+}
+CPP_SOURCE
+        cat > "$directory/Makefile" <<'CPP_MAKE'
+CXX = g++
+CXXFLAGS = -Wall -Wextra -O2 -std=c++17
+TARGET = app
+
+all: $(TARGET)
+
+$(TARGET): main.cpp
+	$(CXX) $(CXXFLAGS) main.cpp -o $(TARGET)
+
+clean:
+	rm -f $(TARGET)
+
+.PHONY: all clean
+CPP_MAKE
+    fi
+
+    cat > "$directory/README.md" <<PROJECT_README
+# $name
+
+Created with Kixu Terminal Studio.
+
+## Build
+
+\`\`\`sh
+make
+./app
+\`\`\`
+PROJECT_README
+
+    show_message "Project created successfully:\n$directory\n\nOpen it from the Projects menu or run: cd '$directory'"
+}
+
+open_project_file() {
+    selected=$("$DIALOG_BIN" --clear --no-shadow --title "OPEN SOURCE FILE" \
+        --fselect "$PROJECTS/" 22 78 2>&1 >/dev/tty) || return 0
+    [ -f "$selected" ] || {
+        show_message "Select an existing source file."
+        return 0
+    }
+    clear
+    vim "$selected"
+}
+
+build_project() {
+    selected=$("$DIALOG_BIN" --clear --no-shadow --title "BUILD PROJECT" \
+        --dselect "$PROJECTS/" 20 76 2>&1 >/dev/tty) || return 0
+
+    if [ ! -f "$selected/Makefile" ]; then
+        show_message "No Makefile was found in:\n$selected"
+        return 0
+    fi
+
+    clear
+    printf 'KIXU BUILD  /  %s\n\n' "$selected"
+    (cd "$selected" && make)
+    result=$?
+    printf '\n'
+    if [ "$result" -eq 0 ]; then
+        printf '%s\n' "Build completed successfully."
+    else
+        printf 'Build failed with exit code %s.\n' "$result"
+    fi
+    printf '\nPress Enter to return to Terminal Studio...'
+    IFS= read -r _
+}
+
+show_toolchain() {
+    tmp_file=$(mktemp "${TMPDIR:-/tmp}/kixu-toolchain.XXXXXX") || return 1
+    if kixu-check > "$tmp_file" 2>&1; then
+        show_file "$tmp_file" "TOOLCHAIN / ALL CHECKS PASSED"
+    else
+        show_file "$tmp_file" "TOOLCHAIN / CHECK FAILED"
+    fi
+    rm -f "$tmp_file"
+}
+
+show_system() {
+    tmp_file=$(mktemp "${TMPDIR:-/tmp}/kixu-system.XXXXXX") || return 1
+    kixu-info > "$tmp_file" 2>&1
+    show_file "$tmp_file" "SYSTEM OVERVIEW"
+    rm -f "$tmp_file"
+}
+
+show_help() {
+    show_message "KEYBOARD\n\nUP / DOWN   Move through the menu\nENTER       Select an action\nESC         Return to the previous screen\n\nWORKFLOW\n\n1. Create a C or C++ project.\n2. Open source files in Vim.\n3. Build with Make.\n4. Use the normal shell for all other commands.\n\nProjects are stored in: $PROJECTS"
+}
+
+while :; do
+    choice=$("$DIALOG_BIN" --clear --no-shadow --colors \
+        --title "$APP_TITLE" \
+        --backtitle "$APP_BACKTITLE" \
+        --menu "\n\Zb\Z6A focused workspace for C and C++ development.\Zn\n\nChoose a tool to continue." \
+        21 78 10 \
+        "1" "Open Vim editor" \
+        "2" "Create a new C project" \
+        "3" "Create a new C++ project" \
+        "4" "Open a source file" \
+        "5" "Build a project with Make" \
+        "6" "Check GCC / G++ toolchain" \
+        "7" "System information" \
+        "8" "Keyboard shortcuts and help" \
+        "9" "Exit to normal shell" \
+        2>&1 >/dev/tty) || break
+
+    case "$choice" in
+        1)
+            clear
+            vim
+            ;;
+        2)
+            make_project "C" "hello-c"
+            ;;
+        3)
+            make_project "C++" "hello-cpp"
+            ;;
+        4)
+            open_project_file
+            ;;
+        5)
+            build_project
+            ;;
+        6)
+            show_toolchain
+            ;;
+        7)
+            show_system
+            ;;
+        8)
+            show_help
+            ;;
+        9)
+            break
+            ;;
+    esac
+done
+
+clear
+printf '%s\n' "Kixu Terminal Studio closed. You are back in the normal shell."
