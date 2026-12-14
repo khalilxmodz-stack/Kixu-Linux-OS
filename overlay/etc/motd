@@ -1,15 +1,22 @@
-Welcome to Kixu Linux
+KIXU LINUX 0.2
+Terminal Studio  /  C and C++ Workbench
+=======================================
 
-A lightweight terminal environment for C and C++ development.
+  Editor        vim
+  C compiler    gcc
+  C++ compiler  g++
+  Build         make
+  Interface     dialog (black + cyan theme)
 
-Editor:       vim
-C compiler:   gcc
-C++ compiler: g++
-Build tool:   make
+  Start the visual terminal workspace:
+      kixu
 
-Quick commands:
-  kixu-info    Show system information
-  kixu-check   Test the C/C++ toolchain
-  kixu-save    Save installed packages and system changes to USB
+  Useful commands:
+      kixu-info     System information
+      kixu-check    Test the compiler toolchain
+      kixu-save     Save live-system changes to USB
 
-Examples: /usr/share/kixu/examples/
+  New projects are stored in:
+      ~/projects
+
+  This is a text-mode system. No graphical desktop is installed.
