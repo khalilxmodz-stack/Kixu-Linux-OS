@@ -22,7 +22,7 @@ kixu
 - **C / C++ project creation** — starter source files and Makefiles in \`~/projects\`.
 - **File Manager** — interactive folder navigation, hidden-file visibility, create files/folders, preview/edit in Vim, copy, move, rename, delete with confirmation, and file details.
 - **Project Explorer** — inspect projects and open project files.
-- **Build** — compile a selected project with Make.
+- **Build / Run** — compile a selected project with Make or build and launch its `app` binary directly from Terminal Studio.
 - **System Monitor** — CPU sampling, RAM use, filesystem capacity, uptime and load.
 - **Appearance & Theme Settings** — Midnight (cyan), Amber, or Forest (green). The choice is saved in \`~/.config/kixu/theme\`.
 - **Status line** — local time, battery percentage when exposed by the kernel, and USB device count.
@@ -35,7 +35,7 @@ Use Up/Down to move, Enter to select, and Escape to return. Choose **Exit to nor
 
 ## Development tools
 
-- Vim
+- Full Vim editor with a dark, C/C++-friendly default profile (line numbers, syntax highlighting, indentation, search)
 - GCC and G++ from the SliTaz toolchain
 - Make and Binutils
 - Dialog for the terminal interface

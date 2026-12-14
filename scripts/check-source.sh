@@ -11,6 +11,7 @@ flavor/distro.sh
 overlay/etc/issue
 overlay/etc/motd
 overlay/etc/kixu/dialogrc
+overlay/etc/skel/.vimrc
 overlay/usr/local/bin/kixu
 overlay/usr/local/bin/kixu-ui
 overlay/usr/local/bin/kixu-info

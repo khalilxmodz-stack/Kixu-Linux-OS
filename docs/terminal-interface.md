@@ -8,10 +8,11 @@ Run \`kixu\` from a shell. Use Up/Down and Enter to navigate; Escape returns to 
 
 ## Workspace tools
 
-- Vim editor and C/C++ project templates.
+- Full Vim editor with a dark default profile (`~/.vimrc` is created only when one does not already exist), syntax highlighting, line numbers, search, and four-space indentation.
+- C/C++ project templates with `make`, `make run`, and `make clean` targets.
 - File Manager with loop-based navigation, parent-folder traversal, hidden files, folder/file creation, preview/edit, copy/move/rename/delete confirmation, and metadata view.
 - Project Explorer rooted at \`~/projects\`.
-- Make-based project builds.
+- Make-based project builds and a Run Project action that compiles when needed, then runs `./app` in the terminal.
 - System Monitor reading \`/proc/stat\`, \`/proc/meminfo\`, \`/proc/loadavg\`, \`df\`, and uptime.
 - Appearance settings with Midnight/Cyan, Amber, and Forest/Green accent palettes.
 
