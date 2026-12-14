@@ -1,0 +1,59 @@
+name: Build Kixu Linux Alpha
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kixu-linux-main
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test x86_64 ISO
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install ISO build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86
+
+      - name: Validate repository scripts
+        run: sh scripts/check-source.sh
+
+      - name: Compile C and C++ examples
+        run: sh tests/test-samples.sh
+
+      - name: Build Kixu Linux ISO from SliTaz
+        env:
+          SLITAZ: ${{ github.workspace }}/.build-workspace
+        run: sh scripts/build-iso.sh
+
+      - name: Validate ISO and package manifest
+        run: sh scripts/verify-iso.sh
+
+      - name: Boot ISO in QEMU (BIOS)
+        env:
+          SLITAZ: ${{ github.workspace }}/.build-workspace
+        run: sh scripts/test-boot.sh
+
+      - name: Upload Kixu ISO and build metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kixu-Linux-Alpha-0.1-x86_64
+          path: |
+            dist/*.iso
+            dist/*.md5
+            dist/*.pkgs
+            dist/qemu-boot.log
+          if-no-files-found: error
+          retention-days: 14
