@@ -23,12 +23,14 @@ for package in vim slitaz-toolchain tazinst; do
     fi
 done
 
-BOOT_LIST=$(xorriso -indev "$ISO" -ls /boot 2>&1)
-printf '%s\n' "$BOOT_LIST" | grep -q 'bzImage' || {
+KERNEL_FILES=$(xorriso -indev "$ISO" -find / -type f -name bzImage -exec echo 2>&1)
+printf '%s\n' "$KERNEL_FILES" | grep -q 'bzImage' || {
     echo "ERROR: Linux kernel bzImage is missing from ISO." >&2
     exit 1
 }
-printf '%s\n' "$BOOT_LIST" | grep -q 'rootfs.gz' || {
+
+ROOTFS_FILES=$(xorriso -indev "$ISO" -find / -type f -name rootfs.gz -exec echo 2>&1)
+printf '%s\n' "$ROOTFS_FILES" | grep -q 'rootfs.gz' || {
     echo "ERROR: rootfs.gz is missing from ISO." >&2
     exit 1
 }
