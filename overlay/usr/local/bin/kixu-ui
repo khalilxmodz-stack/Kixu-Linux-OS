@@ -110,7 +110,7 @@ Main;
 HOLYC_SOURCE
     fi
     if [ "$kind" = HolyC ]; then
-        printf '# %s\n\nHolyC starter project. Open main.hc in Vim.\nCompile/run when hclang is installed: kixu-holyc --run main.hc\nSee docs/holyc.md for compiler details.\n' "$name" > "$directory/README.md"
+        printf '# %s\n\nHolyC starter project. Open main.hc in Vim.\nBuild with: kixu-holyc -o app main.hc\nCompile and run with: kixu-holyc --run -o app main.hc\nSee docs/holyc.md for compiler details.\n' "$name" > "$directory/README.md"
     else
         printf '# %s\n\nCreated with Kixu Terminal Studio.\n\nBuild with make, then run ./app.\n' "$name" > "$directory/README.md"
     fi
@@ -198,23 +198,39 @@ project_explorer() {
 }
 build_project() {
     selected=$(dialog_menu --dselect "$PROJECTS/" 20 78 2>&1 >/dev/tty) || return
-    [ -f "$selected/Makefile" ] || { show_message "No Makefile found in:\n$selected"; return; }
-    clear; printf 'KIXU BUILD / %s\n\n' "$selected"; (cd "$selected" && make); result=$?
+    [ -d "$selected" ] || { show_message "Choose a project folder."; return; }
+    clear; printf 'KIXU BUILD / %s\n\n' "$selected"
+    if [ -f "$selected/main.hc" ]; then
+        (cd "$selected" && kixu-holyc -o app main.hc)
+    elif [ -f "$selected/Makefile" ]; then
+        (cd "$selected" && make)
+    else
+        echo "No main.hc or Makefile found in this project."
+        result=1
+    fi
+    result=$?
     [ "$result" -eq 0 ] && echo "Build completed successfully." || printf 'Build failed (exit %s).\n' "$result"
     printf '\nPress Enter to return...'; IFS= read -r _
 }
 run_project() {
     selected=$(dialog_menu --dselect "$PROJECTS/" 20 78 2>&1 >/dev/tty) || return
-    [ -f "$selected/Makefile" ] || { show_message "No Makefile found in:\n$selected"; return; }
+    [ -d "$selected" ] || { show_message "Choose a project folder."; return; }
     clear
     printf 'KIXU RUN / %s\n\n' "$selected"
-    (
-        cd "$selected" || exit 1
-        [ -x ./app ] || make || exit $?
-        echo
-        echo "----- program output -----"
-        ./app
-    )
+    if [ -f "$selected/main.hc" ]; then
+        (cd "$selected" && kixu-holyc --run -o app main.hc)
+    elif [ -f "$selected/Makefile" ]; then
+        (
+            cd "$selected" || exit 1
+            [ -x ./app ] || make || exit $?
+            echo
+            echo "----- program output -----"
+            ./app
+        )
+    else
+        echo "No main.hc or Makefile found in this project."
+        result=1
+    fi
     result=$?
     printf '\nProgram finished (exit %s). Press Enter to return...' "$result"
     IFS= read -r _
@@ -255,7 +271,7 @@ theme_settings() {
 }
 toolchain_check() { tmp=$(mktemp /tmp/kixu-check.XXXXXX) || return; kixu-check > "$tmp" 2>&1; show_file "$tmp"; rm -f "$tmp"; }
 system_info() { tmp=$(mktemp /tmp/kixu-info.XXXXXX) || return; kixu-info > "$tmp" 2>&1; show_file "$tmp"; rm -f "$tmp"; }
-help_screen() { show_message "KEYBOARD\n\nUP / DOWN  Navigate menus\nENTER      Select\nESC        Go back\n\nProjects: $PROJECTS\nConfig: $CONFIG_DIR\nHolyC: kixu-holyc --run file.hc (requires hclang).\n\nBattery and USB details depend on kernel hardware reporting."; }
+help_screen() { show_message "KEYBOARD\n\nUP / DOWN  Navigate menus\nENTER      Select\nESC        Go back\n\nProjects: $PROJECTS\nConfig: $CONFIG_DIR\nHolyC: kixu-holyc --run file.hc (HCC AOT compiler).\n\nBattery and USB details depend on kernel hardware reporting."; }
 load_theme
 while :; do
     choice=$(dialog_menu --menu "\n\Zb\Z6A focused workspace for C and C++ development.\Zn\n\nSelect a workspace tool." 23 82 12 \
