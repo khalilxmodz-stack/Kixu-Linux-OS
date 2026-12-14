@@ -43,8 +43,8 @@ fi
 
 # The stock Metier BIOS/UEFI menu searches for the kernel by its ISO path.
 # Keep the check aligned with the final config Metier generates after distro.sh.
-if ! grep -Eq '^[[:space:]]*search[[:space:]]+--no-floppy[[:space:]]+--file[[:space:]]+--set=root[[:space:]]+/boot/bzImage([[:space:]]|$)' "$TMP_VERIFY/grub.cfg"; then
-    echo "ERROR: generated GRUB config does not locate /boot/bzImage on the ISO." >&2
+if ! grep -Eq '^[[:space:]]*search[[:space:]]+--no-floppy[[:space:]]+--label[[:space:]]+--set=root[[:space:]]+SLITAZ_KIXU_LINUX_X86_64([[:space:]]|$)' "$TMP_VERIFY/grub.cfg"; then
+    echo "ERROR: GRUB config does not locate the ISO by its volume label." >&2
     echo "--- generated GRUB config ---" >&2
     cat "$TMP_VERIFY/grub.cfg" >&2
     exit 1

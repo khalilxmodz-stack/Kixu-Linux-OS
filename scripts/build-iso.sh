@@ -125,3 +125,7 @@ if [ -z "$ISO" ]; then
 fi
 
 echo "Kixu ISO created: $ISO"
+
+# Metier's stock BIOS core can retain a staging-tree file-search path.
+# Replace the final menu after Metier has generated it, preserving hybrid boot data.
+sh "$ROOT/scripts/patch-iso-grub.sh" "$ISO"
