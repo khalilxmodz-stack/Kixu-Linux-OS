@@ -16,6 +16,7 @@ grep -q 'sys/class/power_supply' "$UI"
 grep -q 'sys/bus/usb/devices' "$UI"
 [ -f "$ROOT/overlay/etc/skel/.vimrc" ] || { echo "Default Vim profile is missing." >&2; exit 1; }
 grep -q 'run_project()' "$UI"
+grep -q 'VIM - Vi IMproved' "$ROOT/overlay/usr/local/bin/kixu-check"
 grep -q 'set relativenumber' "$UI"
 grep -q 'run: app' "$UI"
 if command -v dialog >/dev/null 2>&1; then DIALOGRC="$THEME" dialog --print-version >/dev/null; fi

@@ -10,6 +10,9 @@ for tool in vim gcc g++ make dialog; do
     command -v "$tool" >/dev/null 2>&1 || fail "$tool is missing"
 done
 
+# Require the real Vim editor, not a vi-compatible BusyBox applet.
+vim --version 2>/dev/null | grep -q 'VIM - Vi IMproved' || fail "full Vim editor is missing"
+
 for command in kixu kixu-ui; do
     command -v "$command" >/dev/null 2>&1 || fail "$command is missing"
 done
@@ -32,4 +35,4 @@ g++ -Wall -Wextra -Werror -std=c++11 "$TMPDIR_KIXU/hello.cpp" -o "$TMPDIR_KIXU/h
 
 "$TMPDIR_KIXU/hello-c"
 "$TMPDIR_KIXU/hello-cpp"
-echo "Vim, GCC, G++, Make, Dialog and Kixu Terminal Studio are available."
+echo "Full Vim, GCC, G++, Make, Dialog and Kixu Terminal Studio are available."
