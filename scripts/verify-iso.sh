@@ -68,10 +68,10 @@ mkdir -p "$TMP_VERIFY/rootfs"
 if ! (
     cd "$TMP_VERIFY/rootfs"
     xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet \
-        ./usr/bin/hcc \
-        ./usr/include/tos.HH \
-        ./usr/lib/libtos.a \
-        ./usr/share/doc/hcc/COPYING
+        usr/bin/hcc \
+        usr/include/tos.HH \
+        usr/lib/libtos.a \
+        usr/share/doc/hcc/COPYING
 ); then
     echo "ERROR: could not inspect the compressed SliTaz root filesystem." >&2
     exit 1
