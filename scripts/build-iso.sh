@@ -66,7 +66,6 @@ ARCH="x86_64"
 COMPRESSION="xz"
 RECEIPT
 
-# Keep the official base package set and add the programming essentials.
 for package in vim slitaz-toolchain tazinst; do
     if ! grep -qxF "$package" "$CUSTOM/packages.list"; then
         printf '%s\n' "$package" >> "$CUSTOM/packages.list"
@@ -75,6 +74,7 @@ done
 
 mkdir -p "$CUSTOM/addfiles"
 cp -a "$ROOT/overlay/." "$CUSTOM/addfiles/"
+cp "$ROOT/flavor/distro.sh" "$CUSTOM/distro.sh"
 
 export SLITAZ="$BASE"
 echo "Checking Kixu flavor package resolution..."
