@@ -23,17 +23,26 @@ for package in vim slitaz-toolchain tazinst; do
     fi
 done
 
-KERNEL_FILES=$(xorriso -indev "$ISO" -find / -type f -name bzImage -exec echo 2>&1)
+# xorriso's -find prints matched ISO paths by default. Keep the full
+# diagnostic listing so a future path/layout change is easy to spot.
+KERNEL_FILES=$(xorriso -indev "$ISO" -find / -name 'bzImage' 2>&1)
 printf '%s\n' "$KERNEL_FILES" | grep -q 'bzImage' || {
-    echo "ERROR: Linux kernel bzImage is missing from ISO." >&2
+    echo "ERROR: Linux kernel bzImage is missing from ISO. xorriso listing:" >&2
+    printf '%s\n' "$KERNEL_FILES" >&2
     exit 1
 }
 
-ROOTFS_FILES=$(xorriso -indev "$ISO" -find / -type f -name rootfs.gz -exec echo 2>&1)
+ROOTFS_FILES=$(xorriso -indev "$ISO" -find / -name 'rootfs.gz' 2>&1)
 printf '%s\n' "$ROOTFS_FILES" | grep -q 'rootfs.gz' || {
-    echo "ERROR: rootfs.gz is missing from ISO." >&2
+    echo "ERROR: rootfs.gz is missing from ISO. xorriso listing:" >&2
+    printf '%s\n' "$ROOTFS_FILES" >&2
     exit 1
 }
+
+echo "Found Linux kernel:"
+printf '%s\n' "$KERNEL_FILES"
+echo "Found live root filesystem:"
+printf '%s\n' "$ROOTFS_FILES"
 
 echo "Checking BIOS/UEFI boot records..."
 xorriso -indev "$ISO" -report_el_torito plain
