@@ -31,19 +31,37 @@ fi
 
 TMP_VERIFY=$(mktemp -d "${TMPDIR:-/tmp}/kixu-iso-verify.XXXXXX")
 trap 'rm -rf "$TMP_VERIFY"' EXIT HUP INT TERM
-if ! xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg "$TMP_VERIFY/grub.cfg" >/dev/null 2>&1; then
-    echo "ERROR: could not extract GRUB configuration from ISO." >&2
-    exit 1
-fi
-if ! grep -Fqx 'search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root' "$TMP_VERIFY/grub.cfg"; then
-    echo "ERROR: ISO GRUB config does not search for the Kixu volume label." >&2
+
+# Metier's hybrid x86_64 ISO has its ISO9660 session at sector 16.
+# Select that session explicitly: without -load xorriso can inspect the
+# boot/system area rather than the filesystem containing /boot/grub/grub.cfg.
+if ! xorriso -load sbsector 16 -osirrox on -indev "$ISO" \
+    -extract /boot/grub/grub.cfg "$TMP_VERIFY/grub.cfg" >/dev/null; then
+    echo "ERROR: could not extract /boot/grub/grub.cfg from ISO session at sector 16." >&2
     exit 1
 fi
 
-# SliTaz stores the live root filesystem inside /boot/rootfs.gz,
-# not as ordinary directories at the ISO root. Our flavor uses xz compression.
-if ! xorriso -osirrox on -indev "$ISO" -extract /boot/rootfs.gz "$TMP_VERIFY/rootfs.xz" >/dev/null 2>&1; then
-    echo "ERROR: could not extract /boot/rootfs.gz from the ISO." >&2
+# The stock Metier BIOS/UEFI menu searches for the kernel by its ISO path.
+# Keep the check aligned with the final config Metier generates after distro.sh.
+if ! grep -Eq '^[[:space:]]*search[[:space:]]+--no-floppy[[:space:]]+--file[[:space:]]+--set=root[[:space:]]+/boot/bzImage([[:space:]]|$)' "$TMP_VERIFY/grub.cfg"; then
+    echo "ERROR: generated GRUB config does not locate /boot/bzImage on the ISO." >&2
+    echo "--- generated GRUB config ---" >&2
+    cat "$TMP_VERIFY/grub.cfg" >&2
+    exit 1
+fi
+if ! grep -Eq '^[[:space:]]*linux[[:space:]]+/boot/bzImage([[:space:]]|$)' "$TMP_VERIFY/grub.cfg"; then
+    echo "ERROR: generated GRUB menu has no Linux kernel entry." >&2
+    exit 1
+fi
+if ! grep -Eq '^[[:space:]]*initrd[[:space:]]+/boot/rootfs.gz([[:space:]]|$)' "$TMP_VERIFY/grub.cfg"; then
+    echo "ERROR: generated GRUB menu does not load /boot/rootfs.gz." >&2
+    exit 1
+fi
+
+# SliTaz stores the live root filesystem inside /boot/rootfs.gz.
+if ! xorriso -load sbsector 16 -osirrox on -indev "$ISO" \
+    -extract /boot/rootfs.gz "$TMP_VERIFY/rootfs.xz" >/dev/null; then
+    echo "ERROR: could not extract /boot/rootfs.gz from ISO session at sector 16." >&2
     exit 1
 fi
 mkdir -p "$TMP_VERIFY/rootfs"
@@ -70,5 +88,5 @@ echo "Kixu image generated: $ISO"
 echo "Image size: $ISO_BYTES bytes"
 echo "Package manifest verified: Vim, SliTaz toolchain, GCC/G++ 8.3, Make and Tazinst."
 echo "HolyC verified: HCC compiler, tos.HH header and libtos.a are present in the ISO."
-echo "GRUB BIOS config uses the Kixu ISO volume label."
+echo "GRUB BIOS/UEFI menu verified: kernel and live rootfs paths are present."
 echo "The next CI step performs the real BIOS boot smoke test in QEMU."

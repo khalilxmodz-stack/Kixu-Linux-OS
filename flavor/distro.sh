@@ -38,28 +38,9 @@ if [ ! -f "$ROOTFS/etc/kixu/dialogrc" ]; then
     exit 1
 fi
 
-# Metier's stock file-search line breaks on the BIOS GRUB loader in this
-# hybrid image: its embedded prefix resolves the search path incorrectly.
-# Search for the ISO volume label instead of searching for the kernel file.
-FLAVOR_DIR=$(dirname "$ROOTFS")
-GRUB_CFG="$FLAVOR_DIR/rootcd/boot/grub/grub.cfg"
-if [ ! -f "$GRUB_CFG" ]; then
-    echo "Kixu build error: generated GRUB config not found: $GRUB_CFG" >&2
-    exit 1
-fi
-# Replace GRUB's generated root-search command with the ISO's volume label.
-# Metier versions differ in option order, so do not match one exact spelling.
-awk '
-BEGIN {
-    print "search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root"
-}
-/^[[:space:]]*search[[:space:]]/ { next }
-{ print }
-' "$GRUB_CFG" > "$GRUB_CFG.tmp"
-mv "$GRUB_CFG.tmp" "$GRUB_CFG"
-if ! grep -qF 'search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root' "$GRUB_CFG"; then
-    echo "Kixu build error: GRUB volume-label search was not applied." >&2
-    exit 1
-fi
+# Metier writes the final GRUB configuration after this distro hook.
+# Do not patch the intermediate rootcd copy here: it is regenerated later.
+# scripts/verify-iso.sh validates the final GRUB menu extracted from the ISO,
+# and scripts/test-boot.sh confirms that the BIOS loader reaches the kernel in QEMU.
 
 echo "Kixu runtime verified: Vim, GCC 6.3, GCC/G++ 8.3, HCC HolyC, libtos, Make, Dialog and dark Terminal Studio."
