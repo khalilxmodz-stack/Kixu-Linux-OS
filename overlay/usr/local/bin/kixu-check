@@ -6,8 +6,12 @@ fail() {
     exit 1
 }
 
-for tool in vim gcc g++ make; do
+for tool in vim gcc g++ make dialog; do
     command -v "$tool" >/dev/null 2>&1 || fail "$tool is missing"
+done
+
+for command in kixu kixu-ui; do
+    command -v "$command" >/dev/null 2>&1 || fail "$command is missing"
 done
 
 TMPDIR_KIXU=$(mktemp -d "${TMPDIR:-/tmp}/kixu-check.XXXXXX")
@@ -28,4 +32,4 @@ g++ -Wall -Wextra -Werror -std=c++11 "$TMPDIR_KIXU/hello.cpp" -o "$TMPDIR_KIXU/h
 
 "$TMPDIR_KIXU/hello-c"
 "$TMPDIR_KIXU/hello-cpp"
-echo "Vim, GCC, G++, and Make are available."
+echo "Vim, GCC, G++, Make, Dialog and Kixu Terminal Studio are available."
