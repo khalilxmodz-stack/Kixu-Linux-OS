@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Run this command as root: su -c kixu-save"
+    exit 1
+fi
+
+if ! command -v tazinst >/dev/null 2>&1; then
+    echo "Tazinst is not installed. It is required for saving the live system."
+    exit 1
+fi
+
+echo "Saving installed packages and system changes to the SliTaz USB key..."
+echo "This does not replace the persistent /home partition."
+exec tazinst writefs
