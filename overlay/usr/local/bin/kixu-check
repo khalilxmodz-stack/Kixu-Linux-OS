@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+
+fail() {
+    echo "Kixu toolchain check FAILED: $1" >&2
+    exit 1
+}
+
+for tool in vim gcc g++ make; do
+    command -v "$tool" >/dev/null 2>&1 || fail "$tool is missing"
+done
+
+TMPDIR_KIXU=$(mktemp -d "${TMPDIR:-/tmp}/kixu-check.XXXXXX")
+trap 'rm -rf "$TMPDIR_KIXU"' EXIT HUP INT TERM
+
+cat > "$TMPDIR_KIXU/hello.c" <<'EOF'
+#include <stdio.h>
+int main(void) { puts("C compiler OK"); return 0; }
+EOF
+
+cat > "$TMPDIR_KIXU/hello.cpp" <<'EOF'
+#include <iostream>
+int main() { std::cout << "C++ compiler OK" << std::endl; return 0; }
+EOF
+
+gcc -Wall -Wextra -Werror "$TMPDIR_KIXU/hello.c" -o "$TMPDIR_KIXU/hello-c" || fail "gcc compilation failed"
+g++ -Wall -Wextra -Werror -std=c++11 "$TMPDIR_KIXU/hello.cpp" -o "$TMPDIR_KIXU/hello-cpp" || fail "g++ compilation failed"
+
+"$TMPDIR_KIXU/hello-c"
+"$TMPDIR_KIXU/hello-cpp"
+echo "Vim, GCC, G++, and Make are available."
