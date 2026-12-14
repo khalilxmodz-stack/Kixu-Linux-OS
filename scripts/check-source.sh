@@ -6,6 +6,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 required_files="
 scripts/build-iso.sh
 scripts/verify-iso.sh
+scripts/test-boot.sh
 flavor/distro.sh
 overlay/etc/issue
 overlay/etc/motd
@@ -25,7 +26,7 @@ for file in $required_files; do
     fi
 done
 
-for script in scripts/build-iso.sh scripts/check-source.sh scripts/verify-iso.sh \
+for script in scripts/build-iso.sh scripts/check-source.sh scripts/verify-iso.sh scripts/test-boot.sh \
     flavor/distro.sh tests/test-samples.sh \
     overlay/usr/local/bin/kixu-info overlay/usr/local/bin/kixu-check overlay/usr/local/bin/kixu-save
 do
