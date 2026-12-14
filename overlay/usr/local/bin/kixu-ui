@@ -93,7 +93,7 @@ int main()
 CPP_SOURCE
         cat > "$directory/Makefile" <<'CPP_MAKE'
 CXX = g++
-CXXFLAGS = -Wall -Wextra -O2 -std=c++17
+CXXFLAGS = -Wall -Wextra -O2 -std=c++11
 TARGET = app
 
 all: $(TARGET)
@@ -113,12 +113,9 @@ CPP_MAKE
 
 Created with Kixu Terminal Studio.
 
-## Build
+### Build
 
-\`\`\`sh
-make
-./app
-\`\`\`
+Run `make`, then launch the program with `./app`.
 PROJECT_README
 
     show_message "Project created successfully:\n$directory\n\nOpen it from the Projects menu or run: cd '$directory'"
