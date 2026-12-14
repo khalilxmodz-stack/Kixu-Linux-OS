@@ -32,10 +32,10 @@ fi
 TMP_VERIFY=$(mktemp -d "${TMPDIR:-/tmp}/kixu-iso-verify.XXXXXX")
 trap 'rm -rf "$TMP_VERIFY"' EXIT HUP INT TERM
 
-# Metier's hybrid x86_64 ISO has its ISO9660 session at sector 16.
-# Select that session explicitly: without -load xorriso can inspect the
-# boot/system area rather than the filesystem containing /boot/grub/grub.cfg.
-if ! xorriso -load sbsector 16 -osirrox on -indev "$ISO" \
+# Metier's hybrid image stores its ISO9660 session at sector 16, with the
+# filesystem extents displaced by the same 16-sector system-area offset.
+# Select the session and compensate for that displacement while extracting.
+if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO" \
     -extract /boot/grub/grub.cfg "$TMP_VERIFY/grub.cfg" >/dev/null; then
     echo "ERROR: could not extract /boot/grub/grub.cfg from ISO session at sector 16." >&2
     exit 1
@@ -59,7 +59,7 @@ if ! grep -Eq '^[[:space:]]*initrd[[:space:]]+/boot/rootfs.gz([[:space:]]|$)' "$
 fi
 
 # SliTaz stores the live root filesystem inside /boot/rootfs.gz.
-if ! xorriso -load sbsector 16 -osirrox on -indev "$ISO" \
+if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO" \
     -extract /boot/rootfs.gz "$TMP_VERIFY/rootfs.xz" >/dev/null; then
     echo "ERROR: could not extract /boot/rootfs.gz from ISO session at sector 16." >&2
     exit 1
