@@ -192,7 +192,7 @@ run_project() {
     selected=$(dialog_menu --dselect "$PROJECTS/" 20 78 2>&1 >/dev/tty) || return
     [ -f "$selected/Makefile" ] || { show_message "No Makefile found in:\n$selected"; return; }
     clear
-    printf 'KIXU RUN / %s\\n\\n' "$selected"
+    printf 'KIXU RUN / %s\n\n' "$selected"
     (
         cd "$selected" || exit 1
         [ -x ./app ] || make || exit $?
@@ -201,7 +201,7 @@ run_project() {
         ./app
     )
     result=$?
-    printf '\\nProgram finished (exit %s). Press Enter to return...' "$result"
+    printf '\nProgram finished (exit %s). Press Enter to return...' "$result"
     IFS= read -r _
 }
 read_cpu() { awk '/^cpu / {t=0; for(i=2;i<=NF;i++) t+=$i; print t, $5+$6; exit}' /proc/stat 2>/dev/null; }
@@ -252,8 +252,8 @@ while :; do
     case "$choice" in
         1) clear; vim ;; 2) make_project C hello-c ;; 3) make_project C++ hello-cpp ;;
         4) file_manager "$HOME" ;; 5) project_explorer ;; 6) build_project ;;
-        7) monitor_system ;; 8) theme_settings ;; 9) toolchain_check ;;
-        10) system_info ;; 11) help_screen ;; 12) break ;;
+        7) run_project ;; 8) monitor_system ;; 9) theme_settings ;; 10) toolchain_check ;;
+        11) system_info ;; 12) help_screen ;; 13) break ;;
     esac
 done
 clear

@@ -10,10 +10,11 @@ grep -q 'screen_color = (WHITE,BLACK' "$THEME"
 grep -q 'dialog_color = (WHITE,BLACK' "$THEME"
 grep -q 'title_color = (CYAN,BLACK' "$THEME"
 grep -q 'item_selected_color = (BLACK,CYAN' "$THEME"
-for item in 'Create a new C project' 'Create a new C++ project' 'Open Vim editor' 'File Manager' 'Project Explorer' 'System Monitor' 'Appearance & Theme Settings' 'Build a project with Make' 'Run a project' 'Run a project' 'relative number' 'CPU' 'RAM' 'Storage' 'USB'; do grep -q "$item" "$UI"; done
+for item in 'Create a new C project' 'Create a new C++ project' 'Open Vim editor' 'File Manager' 'Project Explorer' 'System Monitor' 'Appearance & Theme Settings' 'Build a project with Make' 'Run a project' 'relative number' 'CPU' 'RAM' 'Storage' 'USB'; do grep -q "$item" "$UI"; done
 grep -q 'sed "s/CYAN/$ACCENT/g"' "$UI"
 grep -q 'sys/class/power_supply' "$UI"
 grep -q 'sys/bus/usb/devices' "$UI"
+[ -f "$ROOT/overlay/etc/skel/.vimrc" ] || { echo "Default Vim profile is missing." >&2; exit 1; }
 grep -q 'run_project()' "$UI"
 grep -q 'set relativenumber' "$UI"
 grep -q 'run: app' "$UI"
