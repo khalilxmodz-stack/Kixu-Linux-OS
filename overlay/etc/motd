@@ -1,0 +1,15 @@
+Welcome to Kixu Linux
+
+A lightweight terminal environment for C and C++ development.
+
+Editor:       vim
+C compiler:   gcc
+C++ compiler: g++
+Build tool:   make
+
+Quick commands:
+  kixu-info    Show system information
+  kixu-check   Test the C/C++ toolchain
+  kixu-save    Save installed packages and system changes to USB
+
+Examples: /usr/share/kixu/examples/
