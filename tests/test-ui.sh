@@ -22,4 +22,8 @@ for item in 'Create a new C project' 'Create a new C++ project' 'Open Vim editor
     grep -q "$item" "$UI"
 done
 
+if command -v dialog >/dev/null 2>&1; then
+    DIALOGRC="$THEME" dialog --print-version >/dev/null
+fi
+
 echo "Kixu dark Terminal Studio checks passed."
