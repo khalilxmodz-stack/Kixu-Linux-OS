@@ -12,17 +12,22 @@ overlay/etc/issue
 overlay/etc/motd
 overlay/etc/kixu/dialogrc
 overlay/etc/skel/.vimrc
+overlay/usr/share/vim/vimfiles/syntax/holyc.vim
 overlay/usr/local/bin/kixu
 overlay/usr/local/bin/kixu-ui
 overlay/usr/local/bin/kixu-info
 overlay/usr/local/bin/kixu-check
 overlay/usr/local/bin/kixu-save
+overlay/usr/local/bin/kixu-holyc
 overlay/usr/share/kixu/examples/hello.c
 overlay/usr/share/kixu/examples/hello.cpp
+overlay/usr/share/kixu/examples/hello.hc
 docs/usb-persistence.md
+docs/holyc.md
 docs/terminal-interface.md
 tests/test-samples.sh
 tests/test-ui.sh
+tests/test-holyc.sh
 "
 
 for file in $required_files; do

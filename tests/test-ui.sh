@@ -17,10 +17,14 @@ grep -q 'sys/bus/usb/devices' "$UI"
 [ -f "$ROOT/overlay/etc/skel/.vimrc" ] || { echo "Default Vim profile is missing." >&2; exit 1; }
 grep -q 'run_project()' "$UI"
 grep -q 'VIM - Vi IMproved' "$ROOT/overlay/usr/local/bin/kixu-check"
-grep -q 'set relativenumber' "$UI"\ngrep -q 'gcc-83' "$UI"\ngrep -q 'g++-83' "$UI"\ngrep -q 'autocmd BufRead,BufNewFile \\*.hc' "$UI"
+grep -q 'set relativenumber' "$UI"
+grep -q 'gcc-83' "$UI"
+grep -q 'g++-83' "$UI"
+grep -Fq 'autocmd BufRead,BufNewFile *.hc' "$UI"
+grep -q 'kixu-holyc' "$UI"
 grep -q 'run: app' "$UI"
+echo "Kixu Terminal Studio checks passed."
 if command -v dialog >/dev/null 2>&1; then DIALOGRC="$THEME" dialog --print-version >/dev/null; fi
-grep -q 'kixu-holyc' "$UI"\necho "Kixu Terminal Studio checks passed."
 
 # File manager must expose safe navigation and common file operations.
 for item in 'Create folder' 'Create empty file' 'Preview file' 'Edit in Vim' 'Copy file' 'Move file' 'Rename file' 'Delete file' 'Open folder'; do grep -q "$item" "$UI"; done

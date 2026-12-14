@@ -4,7 +4,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 RUNNER="$ROOT/overlay/usr/local/bin/kixu-holyc"
 SAMPLE="$ROOT/overlay/usr/share/kixu/examples/hello.hc"
 VIMRC="$ROOT/overlay/etc/skel/.vimrc"
-SYNTAX="$ROOT/overlay/etc/skel/.vim/syntax/holyc.vim"
+SYNTAX="$ROOT/overlay/usr/share/vim/vimfiles/syntax/holyc.vim"
 sh -n "$RUNNER"
 [ -f "$SAMPLE" ] || { echo "HolyC sample is missing." >&2; exit 1; }
 [ -f "$SYNTAX" ] || { echo "HolyC Vim syntax file is missing." >&2; exit 1; }

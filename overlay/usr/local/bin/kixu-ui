@@ -84,7 +84,7 @@ clean:
 run: app
 	./app
 C_MAKE
-    else
+    elif [ "$kind" = C++ ]; then
         cat > "$directory/main.cpp" <<'CPP_SOURCE'
 #include <iostream>
 int main() { std::cout << "Hello from Kixu Linux!" << std::endl; return 0; }
@@ -113,6 +113,7 @@ HOLYC_SOURCE
         printf '# %s\n\nHolyC starter project. Open main.hc in Vim.\nCompile/run when hclang is installed: kixu-holyc --run main.hc\nSee docs/holyc.md for compiler details.\n' "$name" > "$directory/README.md"
     else
         printf '# %s\n\nCreated with Kixu Terminal Studio.\n\nBuild with make, then run ./app.\n' "$name" > "$directory/README.md"
+    fi
     show_message "Project created:\n$directory"
 }
 open_file_picker() {
