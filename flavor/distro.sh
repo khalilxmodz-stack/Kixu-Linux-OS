@@ -26,22 +26,19 @@ if [ ! -f "$ROOTFS/etc/kixu/dialogrc" ]; then
     exit 1
 fi
 
-
 # Metier's stock file-search line breaks on the BIOS GRUB loader in this
 # hybrid image: its embedded prefix resolves the search path incorrectly.
-# The ISO has a stable volume label, so search for the volume itself instead.
+# Search for the ISO volume label instead of searching for the kernel file.
 FLAVOR_DIR=$(dirname "$ROOTFS")
 GRUB_CFG="$FLAVOR_DIR/rootcd/boot/grub/grub.cfg"
 if [ ! -f "$GRUB_CFG" ]; then
     echo "Kixu build error: generated GRUB config not found: $GRUB_CFG" >&2
     exit 1
 fi
-if grep -q '^search --no-floppy --file --set=root /boot/bzImage Vim, GCC 6.3, GCC/G++ 8.3, Make, Dialog and dark Terminal Studio."
- "$GRUB_CFG"; then
+if grep -q '^search --no-floppy --file --set=root /boot/bzImage$' "$GRUB_CFG"; then
     sed -i 's|^search --no-floppy --file --set=root /boot/bzImage$|search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root|' "$GRUB_CFG"
 fi
-if ! grep -q '^search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root Vim, GCC 6.3, GCC/G++ 8.3, Make, Dialog and dark Terminal Studio."
- "$GRUB_CFG"; then
+if ! grep -q '^search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root$' "$GRUB_CFG"; then
     echo "Kixu build error: GRUB volume-label search was not applied." >&2
     exit 1
 fi
