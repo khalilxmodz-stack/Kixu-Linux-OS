@@ -6,6 +6,16 @@ BASE=${SLITAZ:-"$ROOT/.build-workspace"}
 FLAVOR="kixu-linux-x86_64"
 METIER_URL="https://hg.slitaz.org/metier"
 FLAVORS_URL="https://hg.slitaz.org/flavors"
+HGPLAIN=1
+export HGPLAIN
+
+run_hg() {
+    if command -v timeout >/dev/null 2>&1; then
+        timeout 60 "$@"
+    else
+        "$@"
+    fi
+}
 
 need_command() {
     if ! command -v "$1" >/dev/null 2>&1; then
@@ -29,10 +39,16 @@ clone_or_update() {
     destination=$2
     if [ -d "$destination/.hg" ]; then
         echo "Updating $destination"
-        hg -R "$destination" pull -u
+        # A temporary Mercurial mirror outage must not discard a usable cache.
+        if ! run_hg hg -R "$destination" pull -u; then
+            echo "WARNING: could not refresh $destination within 60 seconds; using cached sources."
+        fi
     else
         mkdir -p "$(dirname "$destination")"
-        hg clone "$url" "$destination"
+        run_hg hg clone "$url" "$destination" || {
+            echo "ERROR: could not clone required source repository: $url" >&2
+            exit 1
+        }
     fi
 }
 
