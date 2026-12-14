@@ -7,6 +7,32 @@ if [ -z "$DIALOG_BIN" ]; then echo "Kixu Terminal Studio needs dialog. Install w
 export HOME
 PROJECTS="$HOME/projects"; CONFIG_DIR="$HOME/.config/kixu"; THEME_FILE="$CONFIG_DIR/theme"
 mkdir -p "$PROJECTS" "$CONFIG_DIR"
+# Give every user a useful dark Vim setup without overwriting personal settings.
+if [ ! -f "$HOME/.vimrc" ]; then
+    cat > "$HOME/.vimrc" <<'VIMRC'
+set nocompatible
+syntax on
+filetype plugin indent on
+set number
+set relativenumber
+set cursorline
+set showmatch
+set ruler
+set laststatus=2
+set wildmenu
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+set expandtab
+set tabstop=4
+set shiftwidth=4
+set softtabstop=4
+set autoindent
+set background=dark
+set mouse=
+VIMRC
+fi
 [ -n "$TERM" ] && [ "$TERM" != dumb ] || TERM=linux
 export TERM
 APP_TITLE="KIXU TERMINAL STUDIO"; THEME_NAME=midnight; ACCENT=CYAN
@@ -50,7 +76,9 @@ app: main.c
 	$(CC) $(CFLAGS) main.c -o app
 clean:
 	rm -f app
-.PHONY: all clean
+.PHONY: all run clean
+run: app
+	./app
 C_MAKE
     else
         cat > "$directory/main.cpp" <<'CPP_SOURCE'
@@ -65,7 +93,9 @@ app: main.cpp
 	$(CXX) $(CXXFLAGS) main.cpp -o app
 clean:
 	rm -f app
-.PHONY: all clean
+.PHONY: all run clean
+run: app
+	./app
 CPP_MAKE
     fi
     printf '# %s\n\nCreated with Kixu Terminal Studio.\n\nBuild with make, then run ./app.\n' "$name" > "$directory/README.md"
@@ -158,6 +188,22 @@ build_project() {
     [ "$result" -eq 0 ] && echo "Build completed successfully." || printf 'Build failed (exit %s).\n' "$result"
     printf '\nPress Enter to return...'; IFS= read -r _
 }
+run_project() {
+    selected=$(dialog_menu --dselect "$PROJECTS/" 20 78 2>&1 >/dev/tty) || return
+    [ -f "$selected/Makefile" ] || { show_message "No Makefile found in:\n$selected"; return; }
+    clear
+    printf 'KIXU RUN / %s\\n\\n' "$selected"
+    (
+        cd "$selected" || exit 1
+        [ -x ./app ] || make || exit $?
+        echo
+        echo "----- program output -----"
+        ./app
+    )
+    result=$?
+    printf '\\nProgram finished (exit %s). Press Enter to return...' "$result"
+    IFS= read -r _
+}
 read_cpu() { awk '/^cpu / {t=0; for(i=2;i<=NF;i++) t+=$i; print t, $5+$6; exit}' /proc/stat 2>/dev/null; }
 monitor_system() {
     tmp=$(mktemp /tmp/kixu-monitor.XXXXXX) || return
@@ -199,10 +245,10 @@ load_theme
 while :; do
     choice=$(dialog_menu --menu "\n\Zb\Z6A focused workspace for C and C++ development.\Zn\n\nSelect a workspace tool." 23 82 12 \
         "1" "Open Vim editor" "2" "Create a new C project" "3" "Create a new C++ project" \
-        "4" "File Manager" "5" "Project Explorer" "6" "Build a project with Make" \
-        "7" "System Monitor  (CPU / RAM / Storage)" "8" "Appearance & Theme Settings" \
-        "9" "GCC / G++ Toolchain Check" "10" "System Information" \
-        "11" "Keyboard shortcuts and Help" "12" "Exit to normal shell" 2>&1 >/dev/tty) || break
+        "4" "File Manager" "5" "Project Explorer" "6" "Build a project with Make" "7" "Run a project" \
+        "8" "System Monitor  (CPU / RAM / Storage)" "9" "Appearance & Theme Settings" \
+        "10" "GCC / G++ Toolchain Check" "11" "System Information" \
+        "12" "Keyboard shortcuts and Help" "13" "Exit to normal shell" 2>&1 >/dev/tty) || break
     case "$choice" in
         1) clear; vim ;; 2) make_project C hello-c ;; 3) make_project C++ hello-cpp ;;
         4) file_manager "$HOME" ;; 5) project_explorer ;; 6) build_project ;;
