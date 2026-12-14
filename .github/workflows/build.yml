@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: kixu-linux-main
+  group: kixu-linux-main-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
