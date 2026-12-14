@@ -77,27 +77,79 @@ open_file_picker() {
     clear; vim "$selected"
 }
 file_manager() {
-    start=$1; [ -n "$start" ] && [ -d "$start" ] || start=$HOME
-    selected=$(dialog_menu --dselect "$start/" 20 78 2>&1 >/dev/tty) || return
-    [ -e "$selected" ] || return
-    if [ -d "$selected" ]; then
-        tmp=$(mktemp /tmp/kixu-files.XXXXXX) || return
-        { printf 'DIRECTORY: %s\n\n' "$selected"; ls -lah "$selected" 2>&1; } > "$tmp"
-        show_file "$tmp"; rm -f "$tmp"
-        action=$(dialog_menu --menu "Directory: $selected" 13 72 3 "1" "Browse this directory" "2" "Open a file in Vim" "3" "Return" 2>&1 >/dev/tty) || return
-        case "$action" in 1) file_manager "$selected" ;; 2) open_file_picker ;; esac
-    elif [ -f "$selected" ]; then
-        action=$(dialog_menu --menu "Selected file:\n$selected" 12 72 3 "1" "View file" "2" "Edit with Vim" "3" "Return" 2>&1 >/dev/tty) || return
-        case "$action" in 1) show_file "$selected" ;; 2) clear; vim "$selected" ;; esac
-    fi
+    current=$1
+    [ -d "$current" ] || current=$HOME
+    while :; do
+        [ -r "$current" ] || { show_message "Cannot read directory:\n$current"; return; }
+        set -- --menu "LOCATION: $current\n\nChoose a file or folder, or use an action." 22 84 14
+        set -- "$@" "__UP__" "../  (parent directory)" "__NEW_DIR__" "+ Create folder" "__NEW_FILE__" "+ Create empty file" "__REFRESH__" "Refresh this folder" "__EXIT__" "Back to main menu"
+        listing=$(mktemp /tmp/kixu-list.XXXXXX) || return
+        find "$current" -mindepth 1 -maxdepth 1 -print 2>/dev/null | sort > "$listing"
+        while IFS= read -r entry; do
+            [ -n "$entry" ] || continue
+            name=\${entry##*/}
+            if [ -d "$entry" ]; then label="[DIR]  $name"; elif [ -L "$entry" ]; then label="[LINK] $name"; else label="[FILE] $name"; fi
+            set -- "$@" "$entry" "$label"
+        done < "$listing"
+        rm -f "$listing"
+        selected=$(dialog_menu "$@" 2>&1 >/dev/tty) || return
+        case "$selected" in
+            __EXIT__) return ;;
+            __REFRESH__) continue ;;
+            __UP__)
+                [ "$current" = "/" ] || current=\${current%/*}
+                [ -n "$current" ] || current=/
+                continue ;;
+            __NEW_DIR__|__NEW_FILE__)
+                kind=folder; [ "$selected" = "__NEW_FILE__" ] && kind=file
+                name=$(dialog_menu --inputbox "New $kind name (one name, no slash):" 10 70 2>&1 >/dev/tty) || continue
+                case "$name" in ""|"."|".."|*/*) show_message "Invalid name."; continue ;; esac
+                target="$current/$name"
+                [ ! -e "$target" ] || { show_message "That name already exists."; continue; }
+                if [ "$kind" = folder ]; then mkdir -- "$target" 2>/dev/null || show_message "Could not create folder."; else : > "$target" 2>/dev/null || show_message "Could not create file."; fi
+                continue ;;
+        esac
+        [ -e "$selected" ] || [ -L "$selected" ] || continue
+        if [ -d "$selected" ]; then
+            action=$(dialog_menu --menu "FOLDER: \${selected##*/}\n$selected" 17 76 7 \
+                "open" "Open folder" "copy" "Copy folder..." "move" "Move folder..." \
+                "rename" "Rename folder..." "delete" "Delete folder..." "info" "Folder details" "back" "Back" 2>&1 >/dev/tty) || continue
+        else
+            action=$(dialog_menu --menu "FILE: \${selected##*/}\n$selected" 17 76 8 \
+                "view" "Preview file" "edit" "Edit in Vim" "copy" "Copy file..." \
+                "move" "Move file..." "rename" "Rename file..." "delete" "Delete file..." \
+                "info" "File details" "back" "Back" 2>&1 >/dev/tty) || continue
+        fi
+        case "$action" in
+            open) current=$selected ;;
+            view) show_file "$selected" ;;
+            edit) clear; vim "$selected"; clear ;;
+            info)
+                tmp=$(mktemp /tmp/kixu-info.XXXXXX) || continue
+                { ls -ldh "$selected"; [ ! -f "$selected" ] || file "$selected" 2>/dev/null || true; } > "$tmp"
+                show_file "$tmp"; rm -f "$tmp" ;;
+            copy|move)
+                destination=$(dialog_menu --inputbox "Destination path (directory or new path):" 10 76 "$current/" 2>&1 >/dev/tty) || continue
+                [ -n "$destination" ] || continue
+                if [ "$action" = copy ]; then cp -a "$selected" "$destination" 2>/dev/null && show_message "Copy completed." || show_message "Copy failed. Check permissions and destination."
+                else mv "$selected" "$destination" 2>/dev/null && show_message "Move completed." || show_message "Move failed. Check permissions and destination."; fi ;;
+            rename)
+                name=$(dialog_menu --inputbox "New name:" 10 70 "\${selected##*/}" 2>&1 >/dev/tty) || continue
+                case "$name" in ""|"."|".."|*/*) show_message "Invalid name."; continue ;; esac
+                target="$current/$name"
+                [ "$target" = "$selected" ] && continue
+                [ ! -e "$target" ] || { show_message "A file or folder with that name already exists."; continue; }
+                mv "$selected" "$target" 2>/dev/null && show_message "Rename completed." || show_message "Rename failed." ;;
+            delete)
+                if dialog_menu --yesno "Permanently delete?\n\n$selected" 12 72; then
+                    if [ -d "$selected" ] && [ ! -L "$selected" ]; then rm -rf "$selected"; else rm -f "$selected"; fi
+                    show_message "Delete action completed."
+                fi ;;
+        esac
+    done
 }
 project_explorer() {
-    tmp=$(mktemp /tmp/kixu-projects.XXXXXX) || return
-    { printf 'KIXU PROJECT WORKSPACE\n%s\n\n' "$PROJECTS"; find "$PROJECTS" -maxdepth 3 -type f 2>/dev/null | sort; } > "$tmp"
-    show_file "$tmp"; rm -f "$tmp"
-    selected=$(dialog_menu --dselect "$PROJECTS/" 20 78 2>&1 >/dev/tty) || return
-    [ -e "$selected" ] || return
-    if [ -d "$selected" ]; then file_manager "$selected"; elif [ -f "$selected" ]; then clear; vim "$selected"; fi
+    file_manager "$PROJECTS"
 }
 build_project() {
     selected=$(dialog_menu --dselect "$PROJECTS/" 20 78 2>&1 >/dev/tty) || return

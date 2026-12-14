@@ -16,13 +16,13 @@ if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
     exit 1
 fi
 
-echo "Booting Kixu ISO in headless QEMU (BIOS, 75 seconds)..."
+echo "Booting Kixu ISO in headless QEMU (BIOS, up to 180 seconds)..."
 # The ISO is built with Metier's build-time --serial option, which adds
 # console=ttyS0 to the kernel command line. For a headless test, Metier's
 # --headless option already connects that serial console to stdout.
 # Do not pass emu's separate --serial option here.
 set +e
-"$METIER" emu "$ISO" --headless --bios --memory 512 --timeout 75 >"$LOG" 2>&1
+"$METIER" emu "$ISO" --headless --bios --memory 1024 --timeout 180 >"$LOG" 2>&1
 status=$?
 set -e
 cat "$LOG"

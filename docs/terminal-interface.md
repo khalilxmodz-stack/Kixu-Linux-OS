@@ -9,7 +9,7 @@ Run \`kixu\` from a shell. Use Up/Down and Enter to navigate; Escape returns to 
 ## Workspace tools
 
 - Vim editor and C/C++ project templates.
-- File Manager for directory browsing, file viewing, and editing in Vim.
+- File Manager with loop-based navigation, parent-folder traversal, hidden files, folder/file creation, preview/edit, copy/move/rename/delete confirmation, and metadata view.
 - Project Explorer rooted at \`~/projects\`.
 - Make-based project builds.
 - System Monitor reading \`/proc/stat\`, \`/proc/meminfo\`, \`/proc/loadavg\`, \`df\`, and uptime.

@@ -20,14 +20,14 @@ kixu
 
 - **Vim** — launch the Vim editor.
 - **C / C++ project creation** — starter source files and Makefiles in \`~/projects\`.
-- **File Manager** — browse directories, view files, and edit them in Vim.
+- **File Manager** — interactive folder navigation, hidden-file visibility, create files/folders, preview/edit in Vim, copy, move, rename, delete with confirmation, and file details.
 - **Project Explorer** — inspect projects and open project files.
 - **Build** — compile a selected project with Make.
 - **System Monitor** — CPU sampling, RAM use, filesystem capacity, uptime and load.
 - **Appearance & Theme Settings** — Midnight (cyan), Amber, or Forest (green). The choice is saved in \`~/.config/kixu/theme\`.
 - **Status line** — local time, battery percentage when exposed by the kernel, and USB device count.
 
-Battery and USB values depend on hardware/kernel reporting. Missing values are shown as unavailable, not guessed.
+Battery and USB values depend on hardware/kernel reporting. Missing values are shown as unavailable, not guessed. The file manager performs file operations with the current user's permissions; recursive folder deletion requires confirmation.
 
 ### Keyboard
 

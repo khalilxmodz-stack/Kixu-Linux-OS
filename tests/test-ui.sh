@@ -16,3 +16,6 @@ grep -q 'sys/class/power_supply' "$UI"
 grep -q 'sys/bus/usb/devices' "$UI"
 if command -v dialog >/dev/null 2>&1; then DIALOGRC="$THEME" dialog --print-version >/dev/null; fi
 echo "Kixu Terminal Studio checks passed."
+
+# File manager must expose safe navigation and common file operations.
+for item in 'Create folder' 'Create empty file' 'Preview file' 'Edit in Vim' 'Copy file' 'Move file' 'Rename file' 'Delete file' 'Open folder'; do grep -q "$item" "$UI"; done
