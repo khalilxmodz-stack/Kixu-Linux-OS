@@ -7,14 +7,19 @@ if [ -z "$ISO" ] || [ ! -f "$ISO" ]; then
     exit 2
 fi
 
+ORIGINAL_BYTES=$(wc -c < "$ISO" | tr -d ' ')
+if [ "$ORIGINAL_BYTES" -lt 8000000 ]; then
+    echo "ERROR: refusing to patch an unexpectedly small source ISO ($ORIGINAL_BYTES bytes)." >&2
+    exit 1
+fi
+
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/kixu-grub-patch.XXXXXX")
 PATCHED="$ISO.kixu-patched"
 trap 'rm -rf "$WORK" "$PATCHED"' EXIT HUP INT TERM
 
 cat > "$WORK/grub.cfg" <<'GRUB'
 # Kixu Linux boot menu.
-# Use the ISO volume label rather than a file search: the BIOS GRUB core
-# must not inherit the build-host staging path (/@slitaz/...).
+# Use the ISO volume label instead of a build-host file-search path.
 set default=0
 set timeout=5
 
@@ -32,21 +37,37 @@ menuentry "Kixu Linux - Live" {
 }
 GRUB
 
-# Replace only the GRUB menu inside the ISO. Replay the original boot setup
-# so the BIOS El Torito image, hybrid MBR and appended EFI system partition
-# remain attached to the rebuilt image.
-if ! xorriso -indev "$ISO" -outdev "$PATCHED" \
+# This hybrid ISO's ISO9660 session begins at sector 16 and its file extents
+# carry the same 16-sector displacement. Load both values before editing;
+# otherwise xorriso mistakes the boot/system area for an empty ISO.
+if ! xorriso -load sbsector 16 -displacement 16 \
+    -indev "$ISO" -outdev "$PATCHED" \
     -map "$WORK/grub.cfg" /boot/grub/grub.cfg \
     -boot_image any replay -commit -end; then
-    echo "ERROR: could not replace the GRUB menu while preserving ISO boot metadata." >&2
+    echo "ERROR: xorriso could not replace GRUB while replaying the hybrid boot setup." >&2
     exit 1
 fi
 
-if [ ! -s "$PATCHED" ]; then
-    echo "ERROR: xorriso did not produce the patched ISO." >&2
+PATCHED_BYTES=$(wc -c < "$PATCHED" | tr -d ' ')
+if [ "$PATCHED_BYTES" -lt 8000000 ]; then
+    echo "ERROR: patched ISO is unexpectedly small ($PATCHED_BYTES bytes)." >&2
+    exit 1
+fi
+
+# Prove the patched session is readable at its hybrid offset and carries the
+# intended GRUB lookup before replacing the original artifact.
+if ! xorriso -load sbsector 16 -displacement 16 -osirrox on \
+    -indev "$PATCHED" -extract /boot/grub/grub.cfg "$WORK/checked-grub.cfg" >/dev/null; then
+    echo "ERROR: cannot read GRUB config from the patched ISO session." >&2
+    exit 1
+fi
+if ! grep -Fqx 'search --no-floppy --label --set=root SLITAZ_KIXU_LINUX_X86_64' "$WORK/checked-grub.cfg"; then
+    echo "ERROR: patched ISO does not contain the expected label-based GRUB lookup." >&2
+    cat "$WORK/checked-grub.cfg" >&2
     exit 1
 fi
 
 mv "$PATCHED" "$ISO"
-echo "Patched GRUB menu in-place: $ISO"
-echo "BIOS/UEFI root lookup now uses ISO label SLITAZ_KIXU_LINUX_X86_64."
+echo "Patched GRUB menu in hybrid ISO: $ISO"
+echo "Original size: $ORIGINAL_BYTES bytes; patched size: $PATCHED_BYTES bytes"
+echo "BIOS/UEFI root lookup uses ISO label SLITAZ_KIXU_LINUX_X86_64."
