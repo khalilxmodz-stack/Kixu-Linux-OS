@@ -28,16 +28,16 @@ if ! command -v isoinfo >/dev/null 2>&1; then
     exit 1
 fi
 
-ISO_TYPE=$(file -b "$ISO")
-printf 'ISO type: %s\n' "$ISO_TYPE"
-printf '%s\n' "$ISO_TYPE" | grep -qi 'ISO 9660' || {
-    echo "ERROR: output is not recognized as an ISO 9660 filesystem." >&2
+# The SliTaz image is a hybrid BIOS/UEFI ISO and has an MBR in its system
+# area. Some file(1) versions identify that MBR before probing ISO 9660.
+# Read the ISO9660 descriptors directly instead of relying on file(1).
+ISO_META=$(isoinfo -d -i "$ISO" 2>&1) || {
+    echo "ERROR: isoinfo could not read the ISO9660 volume descriptor." >&2
+    printf '%s\n' "$ISO_META" >&2
     exit 1
 }
-
-ISO_META=$(isoinfo -d -i "$ISO" 2>&1)
 printf '%s\n' "$ISO_META" | grep -qi 'Volume id' || {
-    echo "ERROR: could not read ISO volume descriptor." >&2
+    echo "ERROR: ISO9660 volume descriptor is missing." >&2
     printf '%s\n' "$ISO_META" >&2
     exit 1
 }
@@ -47,20 +47,21 @@ printf '%s\n' "$ISO_META" | grep -Eqi 'Eltorito|El Torito' || {
     exit 1
 }
 
-ISO_FILES=$(isoinfo -f -i "$ISO" 2>&1)
-printf '%s\n' "$ISO_FILES" | grep -qi 'bzimage' || {
+ISO_FILES=$(isoinfo -f -i "$ISO" 2>&1) || {
+    echo "ERROR: isoinfo could not list ISO files." >&2
+    printf '%s\n' "$ISO_FILES" >&2
+    exit 1
+}
+printf '%s\n' "$ISO_FILES" | grep -qi 'BZIMAGE' || {
     echo "ERROR: Linux kernel bzImage is missing from ISO. File listing:" >&2
     printf '%s\n' "$ISO_FILES" >&2
     exit 1
 }
-printf '%s\n' "$ISO_FILES" | grep -qi 'rootfs.gz' || {
+printf '%s\n' "$ISO_FILES" | grep -qi 'ROOTFS.GZ' || {
     echo "ERROR: live rootfs.gz is missing from ISO. File listing:" >&2
     printf '%s\n' "$ISO_FILES" >&2
     exit 1
 }
 
-echo "Found kernel and live root filesystem in ISO."
-echo "Checking hybrid BIOS/UEFI boot image..."
-xorriso -indev "$ISO" -report_el_torito plain
-
-echo "ISO structure and package manifest checks passed: $ISO"
+echo "ISO9660 descriptors, El Torito boot record, kernel, and rootfs verified."
+echo "ISO package manifest verified: $ISO"
