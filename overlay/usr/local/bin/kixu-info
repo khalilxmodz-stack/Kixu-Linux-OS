@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+echo "Kixu Linux 0.1"
+echo "------------------------------"
+echo "Architecture: $(uname -m)"
+echo "Kernel:       $(uname -r)"
+echo "Editor:       $(command -v vim 2>/dev/null || echo 'vim not found')"
+echo "C compiler:   $(command -v gcc 2>/dev/null || echo 'gcc not found')"
+echo "C++ compiler: $(command -v g++ 2>/dev/null || echo 'g++ not found')"
+echo "Build tool:   $(command -v make 2>/dev/null || echo 'make not found')"
+echo
+echo "Projects directory: $HOME/projects"
