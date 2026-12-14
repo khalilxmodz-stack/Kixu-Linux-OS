@@ -6,7 +6,7 @@ Kixu includes a real Linux HolyC compiler, not only Vim syntax highlighting.
 - Compiler command: `hcc`.
 - Native compiler target: x86_64 Linux.
 - Kixu packages the static HCC executable, `tos.HH`, and `libtos.a`.
-- The Kixu build uses ahead-of-time (AOT) compilation. The optional JIT/REPL mode is not enabled in this ISO build.
+- The Kixu launcher uses ahead-of-time (AOT) compilation by default. The HCC JIT backend is also built because upstream's AOT object writer shares those backend interfaces; advanced HCC JIT/REPL options are available but are not the default workflow.
 - TempleOS-specific graphics, filesystem and kernel APIs are not provided by this Linux compiler.
 
 ## Quick start
