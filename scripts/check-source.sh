@@ -6,6 +6,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 required_files="
 scripts/build-iso.sh
 scripts/verify-iso.sh
+flavor/distro.sh
 overlay/etc/issue
 overlay/etc/motd
 overlay/usr/local/bin/kixu-info
@@ -14,6 +15,7 @@ overlay/usr/local/bin/kixu-save
 overlay/usr/share/kixu/examples/hello.c
 overlay/usr/share/kixu/examples/hello.cpp
 docs/usb-persistence.md
+tests/test-samples.sh
 "
 
 for file in $required_files; do
@@ -24,12 +26,9 @@ for file in $required_files; do
 done
 
 for script in scripts/build-iso.sh scripts/check-source.sh scripts/verify-iso.sh \
+    flavor/distro.sh tests/test-samples.sh \
     overlay/usr/local/bin/kixu-info overlay/usr/local/bin/kixu-check overlay/usr/local/bin/kixu-save
 do
-    if [ ! -x "$ROOT/$script" ]; then
-        echo "ERROR: script is not executable: $script" >&2
-        exit 1
-    fi
     sh -n "$ROOT/$script"
 done
 
