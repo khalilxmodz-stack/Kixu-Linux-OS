@@ -35,11 +35,7 @@ if ! xorriso -osirrox on -indev "$ISO" -extract /boot/grub/grub.cfg "$TMP_VERIFY
     echo "ERROR: could not extract GRUB configuration from ISO." >&2
     exit 1
 fi
-if ! grep -q '^search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root
-echo "Image size: $ISO_BYTES bytes"
-echo "Package manifest verified: Vim, SliTaz toolchain, GCC/G++ 8.3, Make and Tazinst."
-echo "The next CI step performs the real BIOS boot smoke test in QEMU."
- "$TMP_VERIFY/grub.cfg"; then
+if ! grep -Fqx 'search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root' "$TMP_VERIFY/grub.cfg"; then
     echo "ERROR: ISO GRUB config does not search for the Kixu volume label." >&2
     exit 1
 fi
@@ -47,4 +43,5 @@ fi
 echo "Kixu image generated: $ISO"
 echo "Image size: $ISO_BYTES bytes"
 echo "Package manifest verified: Vim, SliTaz toolchain, GCC/G++ 8.3, Make and Tazinst."
+echo "GRUB BIOS config uses the Kixu ISO volume label."
 echo "The next CI step performs the real BIOS boot smoke test in QEMU."
