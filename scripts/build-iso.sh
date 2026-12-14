@@ -75,6 +75,7 @@ done
 mkdir -p "$CUSTOM/addfiles"
 cp -a "$ROOT/overlay/." "$CUSTOM/addfiles/"
 cp "$ROOT/flavor/distro.sh" "$CUSTOM/distro.sh"
+chmod 0755 "$CUSTOM/distro.sh"
 
 export SLITAZ="$BASE"
 echo "Checking Kixu flavor package resolution..."
