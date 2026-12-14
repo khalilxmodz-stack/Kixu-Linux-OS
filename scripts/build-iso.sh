@@ -61,12 +61,14 @@ cp -a "$UPSTREAM_BASE/." "$CUSTOM/"
 cat > "$CUSTOM/receipt" <<'RECEIPT'
 FLAVOR="kixu-linux-x86_64"
 SHORT_DESC="Kixu Linux terminal programming system"
-VERSION="0.1"
+VERSION="0.2"
 ARCH="x86_64"
 COMPRESSION="xz"
 RECEIPT
 
-for package in vim slitaz-toolchain tazinst; do
+# Vim and the C/C++ toolchain are the core development environment.
+# Dialog provides the full-screen dark Kixu Terminal Studio interface.
+for package in vim slitaz-toolchain tazinst dialog; do
     if ! grep -qxF "$package" "$CUSTOM/packages.list"; then
         printf '%s\n' "$package" >> "$CUSTOM/packages.list"
     fi
