@@ -47,17 +47,19 @@ if [ ! -f "$GRUB_CFG" ]; then
     echo "Kixu build error: generated GRUB config not found: $GRUB_CFG" >&2
     exit 1
 fi
-# Replace the root-search directive regardless of option ordering or indentation.
-# Some metier revisions format this command differently from the old base flavor.
-if grep -Eq '^[[:space:]]*search[[:space:]]' "$GRUB_CFG"; then
-    sed -i '/^[[:space:]]*search[[:space:]]/c\\search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root' "$GRUB_CFG"
-else
-    sed -i '1i\\search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root' "$GRUB_CFG"
-fi
+# Replace GRUB's generated root-search command with the ISO's volume label.
+# Metier versions differ in option order, so do not match one exact spelling.
+awk '
+BEGIN {
+    print "search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root"
+}
+/^[[:space:]]*search[[:space:]]/ { next }
+{ print }
+' "$GRUB_CFG" > "$GRUB_CFG.tmp"
+mv "$GRUB_CFG.tmp" "$GRUB_CFG"
 if ! grep -qF 'search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root' "$GRUB_CFG"; then
     echo "Kixu build error: GRUB volume-label search was not applied." >&2
-    echo "Available GRUB search directives:" >&2
-    grep -n 'search' "$GRUB_CFG" >&2 || true
     exit 1
 fi
+
 echo "Kixu runtime verified: Vim, GCC 6.3, GCC/G++ 8.3, HCC HolyC, libtos, Make, Dialog and dark Terminal Studio."
