@@ -1,32 +1,40 @@
 # Kixu Linux
 
-**Kixu Linux** is a lightweight, terminal-first Linux distribution for C and C++ development.
+**Kixu Linux** is a lightweight, terminal-only Linux environment for C and C++ development.
 
-The first milestone is **Kixu Linux Alpha 0.1**, based on the SliTaz 5.1 x86_64 text-mode flavor.
+The next milestone is **Kixu Linux Alpha 0.2**, based on the SliTaz 5.1 x86_64 text-mode flavor.
 
-## Goals
+## Design
 
-- Terminal-only environment; no graphical desktop is installed.
-- Vim as the default code editor.
-- GCC and G++ toolchain for C and C++.
-- Make and Binutils supplied by the SliTaz toolchain.
-- Bootable hybrid ISO for x86_64 BIOS and UEFI systems.
-- USB installation with a persistent `/home` directory.
-- Small base system, with no unrelated desktop applications.
+Kixu does not install X11, Wayland, a desktop environment, or a graphical window manager. Its main workspace is a full-screen terminal interface called **Kixu Terminal Studio**.
 
-## Current build design
+Terminal Studio uses a black background, cyan highlights, a compact title bar and keyboard-driven menus. Its visual direction takes inspiration from the dark macOS Terminal aesthetic while remaining a native text interface.
 
-The ISO is assembled from the official SliTaz `base-x86_64` flavor using the upstream `metier` builder. Kixu adds the Vim editor, the SliTaz development toolchain and its own command-line helpers.
+Start it from the normal shell:
 
-The toolchain version follows the SliTaz 5.1 package repository. The exact installed package set is recorded beside the ISO in a `.pkgs` file.
+```sh
+kixu
+```
 
-## USB persistence
+See [docs/terminal-interface.md](docs/terminal-interface.md).
 
-Writing the ISO to a USB stick creates a live, read-only system. It does **not** automatically preserve files.
+## Development tools
 
-For a USB stick that keeps your files, boot the Kixu live system and use the SliTaz Tazinst **frugal** mode. It prepares the selected USB device and keeps `/home` persistent. This operation erases the selected USB device, so identify the whole disk carefully before confirming. Run `tazinst writefs` as root after installing packages or changing system settings that you also want to preserve.
+- Vim editor.
+- GCC and G++ from the SliTaz toolchain.
+- Make and Binutils.
+- Dialog for the full-screen terminal interface.
+- Starter project templates for C and C++.
 
-See [docs/usb-persistence.md](docs/usb-persistence.md).
+Terminal Studio can create starter projects, open source files in Vim, build Makefile projects, and check the compiler toolchain. Projects are stored in `~/projects`.
+
+## Boot and USB
+
+- x86_64 hybrid ISO, built for BIOS and UEFI by SliTaz Metier.
+- QEMU BIOS serial-console smoke test in GitHub Actions.
+- USB installation with persistent `/home` via SliTaz Tazinst Frugal mode.
+
+Writing the live ISO to USB alone does not preserve files. A separate Frugal installation is required and erases the selected USB disk. Read [docs/usb-persistence.md](docs/usb-persistence.md) before preparing a USB drive.
 
 ## Build locally
 
@@ -41,23 +49,27 @@ Then run:
 
 ```sh
 ./scripts/check-source.sh
+./tests/test-samples.sh
+./tests/test-ui.sh
 ./scripts/build-iso.sh
 ./scripts/verify-iso.sh
+./scripts/test-boot.sh
 ```
 
-The first build downloads the current SliTaz `metier` and `flavors` sources and the required binary packages. Build output is written to `dist/`.
+The first build downloads the SliTaz Metier and flavor sources plus required binary packages. Output is written to `dist/`.
 
 ## GitHub Actions
 
-Every push to `main` and every manual workflow dispatch runs source checks, builds the ISO, validates its boot image and uploads the ISO plus metadata as workflow artifacts.
+Every push to `main` and manual workflow dispatch runs source checks, compiles C/C++ examples, validates the Terminal Studio interface, builds the ISO, checks its package manifest and boot files, and runs a BIOS boot smoke test in QEMU. The ISO and logs are uploaded as artifacts even when the boot test fails, to aid diagnosis.
 
 ## Repository layout
 
-- `scripts/` — build and validation scripts.
+- `scripts/` — build, validation and boot-test scripts.
+- `flavor/` — SliTaz build hook.
 - `overlay/` — Kixu files installed into the live root filesystem.
-- `docs/` — USB persistence and build notes.
-- `tests/` — source and toolchain smoke tests.
+- `docs/` — terminal interface and USB persistence notes.
+- `tests/` — source, C/C++, and Terminal Studio checks.
 
 ## Status
 
-Early development. A successful CI build validates the image structure; real hardware testing is still required before calling the USB boot and hardware support fully verified.
+Early development. CI validation does not replace testing on physical BIOS and UEFI machines.
