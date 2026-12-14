@@ -84,7 +84,7 @@ RECEIPT
 
 # Vim and the C/C++ toolchain are the core development environment.
 # Dialog provides the full-screen dark Kixu Terminal Studio interface.
-for package in vim slitaz-toolchain tazinst dialog; do
+for package in vim slitaz-toolchain gcc83 tazinst dialog; do
     if ! grep -qxF "$package" "$CUSTOM/packages.list"; then
         printf '%s\n' "$package" >> "$CUSTOM/packages.list"
     fi

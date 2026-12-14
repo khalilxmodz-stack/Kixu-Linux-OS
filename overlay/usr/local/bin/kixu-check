@@ -6,7 +6,7 @@ fail() {
     exit 1
 }
 
-for tool in vim gcc g++ make dialog; do
+for tool in vim gcc g++ gcc-83 g++-83 make dialog; do
     command -v "$tool" >/dev/null 2>&1 || fail "$tool is missing"
 done
 
@@ -32,7 +32,18 @@ EOF
 
 gcc -Wall -Wextra -Werror "$TMPDIR_KIXU/hello.c" -o "$TMPDIR_KIXU/hello-c" || fail "gcc compilation failed"
 g++ -Wall -Wextra -Werror -std=c++11 "$TMPDIR_KIXU/hello.cpp" -o "$TMPDIR_KIXU/hello-cpp" || fail "g++ compilation failed"
+gcc-83 -Wall -Wextra -Werror -std=c11 "$TMPDIR_KIXU/hello.c" -o "$TMPDIR_KIXU/hello-c83" || fail "gcc-83 compilation failed"
+g++-83 -Wall -Wextra -Werror -std=c++17 "$TMPDIR_KIXU/hello.cpp" -o "$TMPDIR_KIXU/hello-cpp83" || fail "g++-83 compilation failed"
 
 "$TMPDIR_KIXU/hello-c"
 "$TMPDIR_KIXU/hello-cpp"
-echo "Full Vim, GCC, G++, Make, Dialog and Kixu Terminal Studio are available."
+"$TMPDIR_KIXU/hello-c83"
+"$TMPDIR_KIXU/hello-cpp83"
+echo "GCC 8.3: $(gcc-83 --version 2>/dev/null | sed -n '1p')"
+echo "G++ 8.3: $(g++-83 --version 2>/dev/null | sed -n '1p')"
+if command -v hclang >/dev/null 2>&1; then
+    echo "HolyC compiler: $(command -v hclang)"
+else
+    echo "HolyC compiler: not installed (editor integration is ready; see docs/holyc.md)"
+fi
+echo "Full Vim, GCC/G++ 6.3 and 8.3, Make, Dialog and Kixu Terminal Studio are available."

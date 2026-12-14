@@ -16,7 +16,7 @@ if [ ! -f "$PKGS" ]; then
     exit 1
 fi
 
-for package in vim slitaz-toolchain tazinst; do
+for package in vim slitaz-toolchain gcc83 tazinst; do
     if ! grep -qi "^$package[[:space:]]" "$PKGS"; then
         echo "ERROR: expected package missing from ISO manifest: $package" >&2
         exit 1
@@ -31,5 +31,5 @@ fi
 
 echo "Kixu image generated: $ISO"
 echo "Image size: $ISO_BYTES bytes"
-echo "Package manifest verified: Vim, SliTaz toolchain (GCC/G++/Make), Tazinst."
+echo "Package manifest verified: Vim, SliTaz toolchain, GCC/G++ 8.3, Make and Tazinst."
 echo "The next CI step performs the real BIOS boot smoke test in QEMU."

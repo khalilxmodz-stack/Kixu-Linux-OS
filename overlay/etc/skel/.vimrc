@@ -20,3 +20,7 @@ set softtabstop=4
 set autoindent
 set background=dark
 set mouse=
+augroup kixu_holyc
+    autocmd!
+    autocmd BufRead,BufNewFile *.hc setfiletype holyc
+augroup END

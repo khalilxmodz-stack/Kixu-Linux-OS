@@ -33,9 +33,9 @@ for file in $required_files; do
 done
 
 for script in scripts/build-iso.sh scripts/check-source.sh scripts/verify-iso.sh scripts/test-boot.sh \
-    flavor/distro.sh tests/test-samples.sh tests/test-ui.sh \
+    flavor/distro.sh tests/test-samples.sh tests/test-ui.sh tests/test-holyc.sh \
     overlay/usr/local/bin/kixu overlay/usr/local/bin/kixu-ui \
-    overlay/usr/local/bin/kixu-info overlay/usr/local/bin/kixu-check overlay/usr/local/bin/kixu-save
+    overlay/usr/local/bin/kixu-info overlay/usr/local/bin/kixu-check overlay/usr/local/bin/kixu-save overlay/usr/local/bin/kixu-holyc
 do
     sh -n "$ROOT/$script"
 done

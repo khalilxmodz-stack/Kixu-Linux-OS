@@ -1,0 +1,58 @@
+#!/bin/sh
+set -eu
+usage() {
+    cat <<'USAGE'
+Usage: kixu-holyc [--run] [-o output] source.hc
+Compile a HolyC source file with hclang. Use --run to execute the compiled program.
+Set HCLANG to the hclang executable path when it is not in PATH.
+USAGE
+}
+run_program=0
+output=
+source_file=
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --run) run_program=1; shift ;;
+        -o)
+            [ "$#" -ge 2 ] || { echo "kixu-holyc: -o needs an output path." >&2; exit 2; }
+            output=$2; shift 2 ;;
+        -h|--help) usage; exit 0 ;;
+        --) shift; break ;;
+        -*)
+            echo "kixu-holyc: unknown option: $1" >&2
+            usage >&2
+            exit 2 ;;
+        *)
+            [ -z "$source_file" ] || { echo "kixu-holyc: only one source file is supported." >&2; exit 2; }
+            source_file=$1; shift ;;
+    esac
+done
+if [ "$#" -gt 0 ]; then
+    [ -z "$source_file" ] || { echo "kixu-holyc: unexpected extra arguments." >&2; exit 2; }
+    source_file=$1
+    shift
+fi
+[ -n "$source_file" ] || { usage >&2; exit 2; }
+[ -f "$source_file" ] || { echo "kixu-holyc: source file not found: $source_file" >&2; exit 1; }
+compiler=${HCLANG:-hclang}
+if ! command -v "$compiler" >/dev/null 2>&1; then
+    cat >&2 <<'ERROR'
+kixu-holyc: hclang is not installed.
+Vim editing and HolyC project templates are available, but this Alpha ISO
+does not bundle a HolyC compiler. The supported hclang compiler requires
+LLVM 14 or newer; see docs/holyc.md before installing or building it.
+ERROR
+    exit 127
+fi
+if [ -z "$output" ]; then
+    base=${source_file##*/}
+    output="$PWD/${base%.*}"
+fi
+"$compiler" -o "$output" "$source_file"
+[ -f "$output" ] || { echo "kixu-holyc: compiler did not produce: $output" >&2; exit 1; }
+chmod u+x "$output" 2>/dev/null || true
+printf 'HolyC compiled successfully: %s\n' "$output"
+if [ "$run_program" -eq 1 ]; then
+    [ -x "$output" ] || { echo "kixu-holyc: output is not executable: $output" >&2; exit 1; }
+    "$output"
+fi

@@ -36,8 +36,10 @@ Use Up/Down to move, Enter to select, and Escape to return. Choose **Exit to nor
 ## Development tools
 
 - Full Vim editor with a dark, C/C++-friendly default profile (line numbers, syntax highlighting, indentation, search)
-- GCC and G++ from the SliTaz toolchain
+- GCC/G++ 6.3 from the SliTaz toolchain for compatibility
+- GCC/G++ 8.3 installed side-by-side (`gcc-83`, `g++-83`) and used by new C/C++ templates
 - Make and Binutils
+- HolyC Vim syntax, sample and optional `kixu-holyc` launcher (compiler is not bundled yet; see `docs/holyc.md`)
 - Dialog for the terminal interface
 - C and C++ starter templates
 

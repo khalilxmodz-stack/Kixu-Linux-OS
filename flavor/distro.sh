@@ -6,7 +6,7 @@ if [ -z "${ROOTFS:-}" ] || [ ! -d "$ROOTFS" ]; then
     exit 1
 fi
 
-for tool in vim gcc g++ make dialog; do
+for tool in vim gcc g++ gcc-83 g++-83 make dialog; do
     if [ ! -x "$ROOTFS/usr/bin/$tool" ]; then
         echo "Kixu build error: required tool is missing from rootfs: $tool" >&2
         exit 1
@@ -26,4 +26,4 @@ if [ ! -f "$ROOTFS/etc/kixu/dialogrc" ]; then
     exit 1
 fi
 
-echo "Kixu runtime verified: Vim, GCC, G++, Make, Dialog and dark Terminal Studio."
+echo "Kixu runtime verified: Vim, GCC 6.3, GCC/G++ 8.3, Make, Dialog and dark Terminal Studio."

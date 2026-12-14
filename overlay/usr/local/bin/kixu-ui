@@ -31,6 +31,10 @@ set softtabstop=4
 set autoindent
 set background=dark
 set mouse=
+augroup kixu_holyc
+    autocmd!
+    autocmd BufRead,BufNewFile *.hc setfiletype holyc
+augroup END
 VIMRC
 fi
 [ -n "$TERM" ] && [ "$TERM" != dumb ] || TERM=linux
@@ -69,8 +73,8 @@ make_project() {
 int main(void) { puts("Hello from Kixu Linux!"); return 0; }
 C_SOURCE
         cat > "$directory/Makefile" <<'C_MAKE'
-CC = gcc
-CFLAGS = -Wall -Wextra -O2
+CC = gcc-83
+CFLAGS = -Wall -Wextra -O2 -std=c11
 all: app
 app: main.c
 	$(CC) $(CFLAGS) main.c -o app
@@ -86,8 +90,8 @@ C_MAKE
 int main() { std::cout << "Hello from Kixu Linux!" << std::endl; return 0; }
 CPP_SOURCE
         cat > "$directory/Makefile" <<'CPP_MAKE'
-CXX = g++
-CXXFLAGS = -Wall -Wextra -O2 -std=c++11
+CXX = g++-83
+CXXFLAGS = -Wall -Wextra -O2 -std=c++17
 all: app
 app: main.cpp
 	$(CXX) $(CXXFLAGS) main.cpp -o app
@@ -97,8 +101,18 @@ clean:
 run: app
 	./app
 CPP_MAKE
+    else
+        cat > "$directory/main.hc" <<'HOLYC_SOURCE'
+U0 Main() {
+    "Hello from Kixu HolyC!";
+}
+Main;
+HOLYC_SOURCE
     fi
-    printf '# %s\n\nCreated with Kixu Terminal Studio.\n\nBuild with make, then run ./app.\n' "$name" > "$directory/README.md"
+    if [ "$kind" = HolyC ]; then
+        printf '# %s\n\nHolyC starter project. Open main.hc in Vim.\nCompile/run when hclang is installed: kixu-holyc --run main.hc\nSee docs/holyc.md for compiler details.\n' "$name" > "$directory/README.md"
+    else
+        printf '# %s\n\nCreated with Kixu Terminal Studio.\n\nBuild with make, then run ./app.\n' "$name" > "$directory/README.md"
     show_message "Project created:\n$directory"
 }
 open_file_picker() {
@@ -117,7 +131,7 @@ file_manager() {
         find "$current" -mindepth 1 -maxdepth 1 -print 2>/dev/null | sort > "$listing"
         while IFS= read -r entry; do
             [ -n "$entry" ] || continue
-            name=\${entry##*/}
+            name=${entry##*/}
             if [ -d "$entry" ]; then label="[DIR]  $name"; elif [ -L "$entry" ]; then label="[LINK] $name"; else label="[FILE] $name"; fi
             set -- "$@" "$entry" "$label"
         done < "$listing"
@@ -127,7 +141,7 @@ file_manager() {
             __EXIT__) return ;;
             __REFRESH__) continue ;;
             __UP__)
-                [ "$current" = "/" ] || current=\${current%/*}
+                [ "$current" = "/" ] || current=${current%/*}
                 [ -n "$current" ] || current=/
                 continue ;;
             __NEW_DIR__|__NEW_FILE__)
@@ -141,11 +155,11 @@ file_manager() {
         esac
         [ -e "$selected" ] || [ -L "$selected" ] || continue
         if [ -d "$selected" ]; then
-            action=$(dialog_menu --menu "FOLDER: \${selected##*/}\n$selected" 17 76 7 \
+            action=$(dialog_menu --menu "FOLDER: ${selected##*/}\n$selected" 17 76 7 \
                 "open" "Open folder" "copy" "Copy folder..." "move" "Move folder..." \
                 "rename" "Rename folder..." "delete" "Delete folder..." "info" "Folder details" "back" "Back" 2>&1 >/dev/tty) || continue
         else
-            action=$(dialog_menu --menu "FILE: \${selected##*/}\n$selected" 17 76 8 \
+            action=$(dialog_menu --menu "FILE: ${selected##*/}\n$selected" 17 76 8 \
                 "view" "Preview file" "edit" "Edit in Vim" "copy" "Copy file..." \
                 "move" "Move file..." "rename" "Rename file..." "delete" "Delete file..." \
                 "info" "File details" "back" "Back" 2>&1 >/dev/tty) || continue
@@ -164,7 +178,7 @@ file_manager() {
                 if [ "$action" = copy ]; then cp -a "$selected" "$destination" 2>/dev/null && show_message "Copy completed." || show_message "Copy failed. Check permissions and destination."
                 else mv "$selected" "$destination" 2>/dev/null && show_message "Move completed." || show_message "Move failed. Check permissions and destination."; fi ;;
             rename)
-                name=$(dialog_menu --inputbox "New name:" 10 70 "\${selected##*/}" 2>&1 >/dev/tty) || continue
+                name=$(dialog_menu --inputbox "New name:" 10 70 "${selected##*/}" 2>&1 >/dev/tty) || continue
                 case "$name" in ""|"."|".."|*/*) show_message "Invalid name."; continue ;; esac
                 target="$current/$name"
                 [ "$target" = "$selected" ] && continue
@@ -240,20 +254,22 @@ theme_settings() {
 }
 toolchain_check() { tmp=$(mktemp /tmp/kixu-check.XXXXXX) || return; kixu-check > "$tmp" 2>&1; show_file "$tmp"; rm -f "$tmp"; }
 system_info() { tmp=$(mktemp /tmp/kixu-info.XXXXXX) || return; kixu-info > "$tmp" 2>&1; show_file "$tmp"; rm -f "$tmp"; }
-help_screen() { show_message "KEYBOARD\n\nUP / DOWN  Navigate menus\nENTER      Select\nESC        Go back\n\nProjects: $PROJECTS\nConfig: $CONFIG_DIR\n\nBattery and USB details depend on kernel hardware reporting."; }
+help_screen() { show_message "KEYBOARD\n\nUP / DOWN  Navigate menus\nENTER      Select\nESC        Go back\n\nProjects: $PROJECTS\nConfig: $CONFIG_DIR\nHolyC: kixu-holyc --run file.hc (requires hclang).\n\nBattery and USB details depend on kernel hardware reporting."; }
 load_theme
 while :; do
     choice=$(dialog_menu --menu "\n\Zb\Z6A focused workspace for C and C++ development.\Zn\n\nSelect a workspace tool." 23 82 12 \
         "1" "Open Vim editor" "2" "Create a new C project" "3" "Create a new C++ project" \
-        "4" "File Manager" "5" "Project Explorer" "6" "Build a project with Make" "7" "Run a project" \
-        "8" "System Monitor  (CPU / RAM / Storage)" "9" "Appearance & Theme Settings" \
-        "10" "GCC / G++ Toolchain Check" "11" "System Information" \
-        "12" "Keyboard shortcuts and Help" "13" "Exit to normal shell" 2>&1 >/dev/tty) || break
+        "4" "Create a new HolyC project" "5" "File Manager" "6" "Project Explorer" \
+        "7" "Build a project with Make" "8" "Run a project" \
+        "9" "System Monitor  (CPU / RAM / Storage)" "10" "Appearance & Theme Settings" \
+        "11" "GCC / G++ Toolchain Check" "12" "System Information" \
+        "13" "Keyboard shortcuts and Help" "14" "Exit to normal shell" 2>&1 >/dev/tty) || break
     case "$choice" in
         1) clear; vim ;; 2) make_project C hello-c ;; 3) make_project C++ hello-cpp ;;
-        4) file_manager "$HOME" ;; 5) project_explorer ;; 6) build_project ;;
-        7) run_project ;; 8) monitor_system ;; 9) theme_settings ;; 10) toolchain_check ;;
-        11) system_info ;; 12) help_screen ;; 13) break ;;
+        4) make_project HolyC hello-holyc ;; 5) file_manager "$HOME" ;;
+        6) project_explorer ;; 7) build_project ;; 8) run_project ;;
+        9) monitor_system ;; 10) theme_settings ;; 11) toolchain_check ;;
+        12) system_info ;; 13) help_screen ;; 14) break ;;
     esac
 done
 clear

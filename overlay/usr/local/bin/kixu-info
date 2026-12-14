@@ -17,6 +17,11 @@ echo "C++ compiler: $(command -v g++ 2>/dev/null || echo 'g++ not found')"
 if command -v g++ >/dev/null 2>&1; then
     echo "G++ version:  $(g++ --version 2>/dev/null | sed -n '1p')"
 fi
+echo "GCC 8.3:      $(command -v gcc-83 2>/dev/null || echo 'gcc-83 not found')"
+if command -v gcc-83 >/dev/null 2>&1; then echo "GCC 8.3 ver:  $(gcc-83 --version 2>/dev/null | sed -n '1p')"; fi
+echo "G++ 8.3:      $(command -v g++-83 2>/dev/null || echo 'g++-83 not found')"
+if command -v g++-83 >/dev/null 2>&1; then echo "G++ 8.3 ver:  $(g++-83 --version 2>/dev/null | sed -n '1p')"; fi
+echo "HolyC:        $(command -v hclang 2>/dev/null || echo 'editor support; compiler not bundled')"
 echo "Build tool:   $(command -v make 2>/dev/null || echo 'make not found')"
 echo
 echo "Projects directory: $HOME/projects"
