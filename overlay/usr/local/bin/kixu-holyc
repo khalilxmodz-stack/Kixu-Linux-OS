@@ -1,12 +1,15 @@
 #!/bin/sh
 set -eu
+
 usage() {
     cat <<'USAGE'
 Usage: kixu-holyc [--run] [-o output] source.hc
-Compile a HolyC source file with hclang. Use --run to execute the compiled program.
-Set HCLANG to the hclang executable path when it is not in PATH.
+Compile HolyC to a native Linux executable with HCC.
+Use --run to execute the newly compiled program.
+Set HCC or HCC_INSTALL_DIR to override the compiler or library prefix.
 USAGE
 }
+
 run_program=0
 output=
 source_file=
@@ -32,26 +35,35 @@ if [ "$#" -gt 0 ]; then
     source_file=$1
     shift
 fi
+
 [ -n "$source_file" ] || { usage >&2; exit 2; }
 [ -f "$source_file" ] || { echo "kixu-holyc: source file not found: $source_file" >&2; exit 1; }
-compiler=${HCLANG:-hclang}
+
+compiler=${HCC:-hcc}
+install_dir=${HCC_INSTALL_DIR:-/usr}
 if ! command -v "$compiler" >/dev/null 2>&1; then
-    cat >&2 <<'ERROR'
-kixu-holyc: hclang is not installed.
-Vim editing and HolyC project templates are available, but this Alpha ISO
-does not bundle a HolyC compiler. The supported hclang compiler requires
-LLVM 14 or newer; see docs/holyc.md before installing or building it.
-ERROR
+    echo "kixu-holyc: HCC compiler is missing. The Kixu ISO must include /usr/bin/hcc." >&2
     exit 127
 fi
+if ! command -v cc >/dev/null 2>&1; then
+    echo "kixu-holyc: the C linker 'cc' is missing; install the Kixu C toolchain." >&2
+    exit 127
+fi
+
 if [ -z "$output" ]; then
     base=${source_file##*/}
     output="$PWD/${base%.*}"
 fi
-"$compiler" -o "$output" "$source_file"
-[ -f "$output" ] || { echo "kixu-holyc: compiler did not produce: $output" >&2; exit 1; }
+case "$output" in
+    /*) ;;
+    *) output="$PWD/$output" ;;
+esac
+
+"$compiler" --install-dir="$install_dir" "$source_file" -o "$output"
+[ -f "$output" ] || { echo "kixu-holyc: HCC did not produce: $output" >&2; exit 1; }
 chmod u+x "$output" 2>/dev/null || true
 printf 'HolyC compiled successfully: %s\n' "$output"
+
 if [ "$run_program" -eq 1 ]; then
     [ -x "$output" ] || { echo "kixu-holyc: output is not executable: $output" >&2; exit 1; }
     "$output"

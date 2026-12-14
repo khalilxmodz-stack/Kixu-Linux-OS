@@ -104,7 +104,7 @@ CPP_MAKE
     else
         cat > "$directory/main.hc" <<'HOLYC_SOURCE'
 U0 Main() {
-    "Hello from Kixu HolyC!";
+    "Hello from Kixu HolyC!\n";
 }
 Main;
 HOLYC_SOURCE

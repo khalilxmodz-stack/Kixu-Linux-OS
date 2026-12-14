@@ -5,6 +5,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
 required_files="
 scripts/build-iso.sh
+scripts/build-holyc.sh
 scripts/verify-iso.sh
 scripts/test-boot.sh
 flavor/distro.sh
@@ -37,7 +38,7 @@ for file in $required_files; do
     fi
 done
 
-for script in scripts/build-iso.sh scripts/check-source.sh scripts/verify-iso.sh scripts/test-boot.sh \
+for script in scripts/build-iso.sh scripts/build-holyc.sh scripts/check-source.sh scripts/verify-iso.sh scripts/test-boot.sh \
     flavor/distro.sh tests/test-samples.sh tests/test-ui.sh tests/test-holyc.sh \
     overlay/usr/local/bin/kixu overlay/usr/local/bin/kixu-ui \
     overlay/usr/local/bin/kixu-info overlay/usr/local/bin/kixu-check overlay/usr/local/bin/kixu-save overlay/usr/local/bin/kixu-holyc

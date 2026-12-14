@@ -39,14 +39,14 @@ Use Up/Down to move, Enter to select, and Escape to return. Choose **Exit to nor
 - GCC/G++ 6.3 from the SliTaz toolchain for compatibility
 - GCC/G++ 8.3 installed side-by-side (`gcc-83`, `g++-83`) and used by new C/C++ templates
 - Make and Binutils
-- HolyC Vim syntax, sample and optional `kixu-holyc` launcher (compiler is not bundled yet; see `docs/holyc.md`)
+- HCC HolyC compiler bundled in the ISO, with `tos.HH`, `libtos.a`, Vim syntax, examples, and the `kixu-holyc` compile/run helper
 - Dialog for the terminal interface
 - C and C++ starter templates
 
 ## Boot and USB
 
 - x86_64 hybrid ISO built using SliTaz Metier.
-- GitHub Actions source checks, C/C++ sample compilation, terminal UI validation, ISO validation, and QEMU BIOS serial-console smoke test.
+- GitHub Actions source checks, C/C++ sample compilation, HCC build and tests, terminal UI validation, ISO validation, and QEMU BIOS serial-console smoke test.
 - USB installation with persistent \`/home\` via SliTaz Tazinst Frugal mode.
 
 Writing a live ISO to USB does not by itself preserve files. A separate Frugal installation is required and erases the selected USB disk. Read [docs/usb-persistence.md](docs/usb-persistence.md) first.
@@ -57,10 +57,12 @@ On Debian/Ubuntu x86_64:
 
 \`\`\`sh
 sudo apt-get update
-sudo apt-get install -y mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86 dialog
+sudo apt-get install -y build-essential cmake git mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86 dialog
 sh scripts/check-source.sh
 sh tests/test-samples.sh
 sh tests/test-ui.sh
+sh scripts/build-holyc.sh
+sh tests/test-holyc.sh
 sh scripts/build-iso.sh
 sh scripts/verify-iso.sh
 sh scripts/test-boot.sh
@@ -82,4 +84,4 @@ Every push to \`main\` and manual dispatch runs source checks, compiles C/C++ sa
 
 ## Status
 
-Early development. CI validation does not replace testing on physical BIOS and UEFI hardware.
+Early development. HCC is beta software and does not implement TempleOS-specific APIs. CI validation does not replace testing on physical BIOS and UEFI hardware.

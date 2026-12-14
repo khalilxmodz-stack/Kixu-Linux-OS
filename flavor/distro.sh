@@ -6,12 +6,17 @@ if [ -z "${ROOTFS:-}" ] || [ ! -d "$ROOTFS" ]; then
     exit 1
 fi
 
-for tool in vim gcc g++ gcc-83 g++-83 make dialog; do
+for tool in vim gcc g++ gcc-83 g++-83 make dialog hcc; do
     if [ ! -x "$ROOTFS/usr/bin/$tool" ]; then
         echo "Kixu build error: required tool is missing from rootfs: $tool" >&2
         exit 1
     fi
 done
+
+# HCC invokes the system C linker by the conventional name "cc".
+if [ ! -x "$ROOTFS/usr/bin/cc" ]; then
+    ln -sf gcc "$ROOTFS/usr/bin/cc"
+fi
 
 for command in kixu kixu-ui kixu-info kixu-check kixu-save kixu-holyc; do
     if [ ! -f "$ROOTFS/usr/local/bin/$command" ]; then
@@ -19,6 +24,13 @@ for command in kixu kixu-ui kixu-info kixu-check kixu-save kixu-holyc; do
         exit 1
     fi
     chmod 0755 "$ROOTFS/usr/local/bin/$command"
+done
+
+for file in /usr/include/tos.HH /usr/lib/libtos.a /usr/share/doc/hcc/COPYING; do
+    if [ ! -s "$ROOTFS$file" ]; then
+        echo "Kixu build error: HolyC runtime file is missing: $file" >&2
+        exit 1
+    fi
 done
 
 if [ ! -f "$ROOTFS/etc/kixu/dialogrc" ]; then
@@ -43,4 +55,4 @@ if ! grep -q '^search --no-floppy --label SLITAZ_KIXU_LINUX_X86_64 --set=root$' 
     exit 1
 fi
 
-echo "Kixu runtime verified: Vim, GCC 6.3, GCC/G++ 8.3, Make, Dialog and dark Terminal Studio."
+echo "Kixu runtime verified: Vim, GCC 6.3, GCC/G++ 8.3, HCC HolyC, libtos, Make, Dialog and dark Terminal Studio."

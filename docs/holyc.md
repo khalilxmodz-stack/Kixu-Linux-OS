@@ -1,16 +1,66 @@
 # HolyC development on Kixu
 
-Kixu includes HolyC editor integration:
+Kixu includes a real Linux HolyC compiler, not only Vim syntax highlighting.
 
-- Vim recognizes `.hc` files as the `holyc` file type and enables syntax highlighting.
-- The example is installed at `/usr/share/kixu/examples/hello.hc`.
-- Terminal Studio can create a HolyC starter project.
-- `kixu-holyc source.hc` compiles with `hclang`; add `--run` to execute the output. Use `-o output` to choose its name.
+- Compiler: **HCC** from [Jamesbarford/holyc-lang](https://github.com/Jamesbarford/holyc-lang), pinned to v0.0.17-beta.
+- Compiler command: `hcc`.
+- Native compiler target: x86_64 Linux.
+- Kixu packages the static HCC executable, `tos.HH`, and `libtos.a`.
+- The Kixu build uses ahead-of-time (AOT) compilation. The optional JIT/REPL mode is not enabled in this ISO build.
+- TempleOS-specific graphics, filesystem and kernel APIs are not provided by this Linux compiler.
 
-## Compiler availability
+## Quick start
 
-The Alpha ISO includes editor support and a compiler launcher, not a bundled HolyC compiler. The referenced Linux compiler, [Ma11ock/hclang](https://github.com/Ma11ock/holyc), is an ahead-of-time LLVM frontend whose upstream build instructions require LLVM 14 or newer. The SliTaz cooking package index currently exposes LLVM 3.2, which does not meet that requirement.
+Create a file named `hello.hc`:
 
-TempleOS's native HolyC compiler/runtime is not a drop-in Linux compiler. A real Kixu compiler package requires a compatible LLVM toolchain and a tested Linux executable output. Until that port exists, `kixu-holyc` reports the missing compiler rather than pretending to compile.
+```c
+U0 Main()
+{
+    "Hello from HolyC on Kixu!\n";
+}
+Main;
+```
 
-When a compatible hclang build is installed, put it on `PATH` as `hclang`, or set `HCLANG=/absolute/path/to/hclang`.
+Compile it to a native Linux executable:
+
+```sh
+hcc hello.hc -o hello
+./hello
+```
+
+Or use the Kixu helper to compile and immediately run it:
+
+```sh
+kixu-holyc --run hello.hc
+```
+
+To build without running:
+
+```sh
+kixu-holyc -o hello hello.hc
+./hello
+```
+
+The Terminal Studio HolyC project template creates `main.hc`. Its **Build a project** action compiles it to `app`, and **Run a project** compiles and runs it.
+
+## Compiler notes
+
+HCC is an actively developed, beta-quality compiler. Its upstream README warns that some compiler errors and language features may be imperfect. It supports many HolyC features and generates Linux AOT executables, but it is not the TempleOS compiler/runtime and does not make TempleOS-only APIs available.
+
+## How Kixu builds HCC
+
+The build script checks out a pinned upstream commit, builds HCC as a static executable, builds the HolyC standard library archive, compiles and runs Kixu's sample, and runs the upstream AOT test suite. The generated files are staged under `.build-workspace/holyc-stage` and added to the ISO by `scripts/build-iso.sh`.
+
+Manual build-host dependencies:
+
+- Git
+- GCC and the C toolchain
+- CMake and Make
+- binutils (including `readelf`)
+
+Run:
+
+```sh
+sh scripts/build-holyc.sh
+sh tests/test-holyc.sh
+```

@@ -33,6 +33,12 @@ need_command xorriso
 need_command mformat
 need_command mcopy
 need_command mmd
+need_command git
+need_command cmake
+need_command make
+need_command gcc
+need_command cc
+need_command readelf
 
 clone_or_update() {
     url=$1
@@ -53,6 +59,11 @@ clone_or_update() {
 }
 
 mkdir -p "$BASE/repos" "$BASE/flavors-custom" "$BASE/iso" "$ROOT/dist"
+
+# Build the real HCC compiler once, then stage it into the ISO.
+if [ ! -x "$BASE/holyc-stage/usr/bin/hcc" ] || [ ! -s "$BASE/holyc-stage/usr/lib/libtos.a" ]; then
+    SLITAZ="$BASE" sh "$ROOT/scripts/build-holyc.sh"
+fi
 
 clone_or_update "$METIER_URL" "$BASE/repos/metier"
 clone_or_update "$FLAVORS_URL" "$BASE/repos/flavors"
@@ -92,6 +103,7 @@ done
 
 mkdir -p "$CUSTOM/addfiles"
 cp -a "$ROOT/overlay/." "$CUSTOM/addfiles/"
+cp -a "$BASE/holyc-stage/." "$CUSTOM/addfiles/"
 cp "$ROOT/flavor/distro.sh" "$CUSTOM/distro.sh"
 chmod 0755 "$CUSTOM/distro.sh"
 

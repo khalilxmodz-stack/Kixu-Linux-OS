@@ -22,6 +22,8 @@ grep -q 'gcc-83' "$UI"
 grep -q 'g++-83' "$UI"
 grep -Fq 'autocmd BufRead,BufNewFile *.hc' "$UI"
 grep -q 'kixu-holyc' "$UI"
+grep -q 'kixu-holyc --run -o app main.hc' "$UI"
+grep -q 'kixu-holyc -o app main.hc' "$UI"
 grep -q 'run: app' "$UI"
 echo "Kixu Terminal Studio checks passed."
 if command -v dialog >/dev/null 2>&1; then DIALOGRC="$THEME" dialog --print-version >/dev/null; fi
