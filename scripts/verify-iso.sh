@@ -23,28 +23,44 @@ for package in vim slitaz-toolchain tazinst; do
     fi
 done
 
-# xorriso's -find prints matched ISO paths by default. Keep the full
-# diagnostic listing so a future path/layout change is easy to spot.
-KERNEL_FILES=$(xorriso -indev "$ISO" -find / -name 'bzImage' 2>&1)
-printf '%s\n' "$KERNEL_FILES" | grep -q 'bzImage' || {
-    echo "ERROR: Linux kernel bzImage is missing from ISO. xorriso listing:" >&2
-    printf '%s\n' "$KERNEL_FILES" >&2
+if ! command -v isoinfo >/dev/null 2>&1; then
+    echo "ERROR: isoinfo is required (install genisoimage)." >&2
+    exit 1
+fi
+
+ISO_TYPE=$(file -b "$ISO")
+printf 'ISO type: %s\n' "$ISO_TYPE"
+printf '%s\n' "$ISO_TYPE" | grep -qi 'ISO 9660' || {
+    echo "ERROR: output is not recognized as an ISO 9660 filesystem." >&2
     exit 1
 }
 
-ROOTFS_FILES=$(xorriso -indev "$ISO" -find / -name 'rootfs.gz' 2>&1)
-printf '%s\n' "$ROOTFS_FILES" | grep -q 'rootfs.gz' || {
-    echo "ERROR: rootfs.gz is missing from ISO. xorriso listing:" >&2
-    printf '%s\n' "$ROOTFS_FILES" >&2
+ISO_META=$(isoinfo -d -i "$ISO" 2>&1)
+printf '%s\n' "$ISO_META" | grep -qi 'Volume id' || {
+    echo "ERROR: could not read ISO volume descriptor." >&2
+    printf '%s\n' "$ISO_META" >&2
+    exit 1
+}
+printf '%s\n' "$ISO_META" | grep -qi 'El Torito' || {
+    echo "ERROR: El Torito boot record is missing." >&2
+    printf '%s\n' "$ISO_META" >&2
     exit 1
 }
 
-echo "Found Linux kernel:"
-printf '%s\n' "$KERNEL_FILES"
-echo "Found live root filesystem:"
-printf '%s\n' "$ROOTFS_FILES"
+ISO_FILES=$(isoinfo -f -i "$ISO" 2>&1)
+printf '%s\n' "$ISO_FILES" | grep -qi 'bzimage' || {
+    echo "ERROR: Linux kernel bzImage is missing from ISO. File listing:" >&2
+    printf '%s\n' "$ISO_FILES" >&2
+    exit 1
+}
+printf '%s\n' "$ISO_FILES" | grep -qi 'rootfs.gz' || {
+    echo "ERROR: live rootfs.gz is missing from ISO. File listing:" >&2
+    printf '%s\n' "$ISO_FILES" >&2
+    exit 1
+}
 
-echo "Checking BIOS/UEFI boot records..."
+echo "Found kernel and live root filesystem in ISO."
+echo "Checking hybrid BIOS/UEFI boot image..."
 xorriso -indev "$ISO" -report_el_torito plain
 
 echo "ISO structure and package manifest checks passed: $ISO"
