@@ -41,7 +41,7 @@ printf '%s\n' "$ISO_META" | grep -qi 'Volume id' || {
     printf '%s\n' "$ISO_META" >&2
     exit 1
 }
-printf '%s\n' "$ISO_META" | grep -qi 'El Torito' || {
+printf '%s\n' "$ISO_META" | grep -Eqi 'Eltorito|El Torito' || {
     echo "ERROR: El Torito boot record is missing." >&2
     printf '%s\n' "$ISO_META" >&2
     exit 1
