@@ -25,11 +25,11 @@ fi
 git -C "$REPO" checkout --detach "$COMMIT"
 rm -rf "$BUILD" "$STAGE"
 
+    # HCC's AOT object writer shares headers guarded by this build option.
 cmake -S "$REPO/src" -B "$BUILD" -G "Unix Makefiles" \
     -DCMAKE_C_COMPILER=gcc \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
-    # HCC's AOT object writer shares headers guarded by this build option.
     -DHCC_ENABLE_JIT=ON \
     -DCMAKE_EXE_LINKER_FLAGS=-static
 cmake --build "$BUILD" --parallel "${JOBS:-2}"
