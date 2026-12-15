@@ -1,5 +1,6 @@
 #!/bin/sh
-# Run full Vim on the active console, never on dialog's captured command output.
+# Launch Vim on the active hardware console. If a user vimrc crashes Vim,
+# remember that fact and retry once with a clean built-in profile.
 [ -n "${HOME:-}" ] || HOME=/root
 export HOME
 
@@ -20,9 +21,8 @@ case "${TERM:-}" in
     ""|dumb) TERM=linux ;;
 esac
 export TERM
+ulimit -c 0 2>/dev/null || true
 
-# dialog and the caller may have changed console modes. Normalize the tty
-# before Vim starts, and guarantee a usable mode when Vim exits or is signalled.
 stty sane < /dev/tty 2>/dev/null || true
 restore_tty() {
     stty sane < /dev/tty 2>/dev/null || true
@@ -32,9 +32,35 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-if [ -r "$HOME/.vimrc" ]; then
-    "$VIM_BIN" -N -u "$HOME/.vimrc" -i NONE "$@" < /dev/tty > /dev/tty 2>&1
+SAFE_MARKER="$HOME/.config/kixu/vim-safe-mode"
+run_clean_vim() {
+    "$VIM_BIN" -N -u NONE -U NONE -n -i NONE \
+        -c 'set nocompatible' \
+        -c 'set number ruler showmatch cursorline' \
+        -c 'set tabstop=4 shiftwidth=4 softtabstop=4 expandtab autoindent' \
+        -c 'set ignorecase smartcase incsearch hlsearch' \
+        -c 'syntax on' \
+        -c 'filetype on' \
+        -c 'autocmd BufRead,BufNewFile *.hc setfiletype holyc' \
+        "$@" < /dev/tty > /dev/tty 2>&1
+}
+
+if [ -f "$SAFE_MARKER" ] || [ ! -s "$HOME/.vimrc" ]; then
+    run_clean_vim "$@"
+    result=$?
 else
-    "$VIM_BIN" -N -i NONE "$@" < /dev/tty > /dev/tty 2>&1
+    "$VIM_BIN" -N -u "$HOME/.vimrc" -U NONE -n -i NONE "$@" < /dev/tty > /dev/tty 2>&1
+    result=$?
+    case "$result" in
+        132|133|134|135|136|139)
+            printf '\nKixu: Vim crashed while loading your vimrc (exit %s). Retrying with the safe Kixu profile...\n' "$result" > /dev/tty
+            mkdir -p "$(dirname "$SAFE_MARKER")"
+            : > "$SAFE_MARKER"
+            stty sane < /dev/tty 2>/dev/null || true
+            run_clean_vim "$@"
+            result=$?
+            ;;
+    esac
 fi
-exit $?
+
+exit "$result"
