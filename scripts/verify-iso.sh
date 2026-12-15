@@ -78,7 +78,7 @@ fi
 mkdir -p "$TMP_VERIFY/rootfs"
 if ! (
     cd "$TMP_VERIFY/rootfs"
-    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/COPYING etc/inittab etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login usr/local/bin/kixu-vim
+    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/COPYING etc/inittab etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login usr/local/bin/kixu-vim usr/bin/vim usr/bin/vim* usr/bin/vi*
 ); then
     echo "ERROR: could not inspect the compressed SliTaz root filesystem." >&2
     exit 1
@@ -103,7 +103,10 @@ for item in etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/ki
     fi
 done
 if [ ! -x "$TMP_VERIFY/rootfs/usr/local/bin/kixu-login" ] || [ ! -x "$TMP_VERIFY/rootfs/usr/local/bin/kixu-vim" ] || [ ! -x "$TMP_VERIFY/rootfs/usr/bin/vim" ] || [ ! -x "$TMP_VERIFY/rootfs/etc/init.d/local.sh" ]; then
-    echo "ERROR: Kixu console startup scripts are not executable in the ISO rootfs." >&2
+    echo "ERROR: Kixu console startup scripts or the Vim executable are not executable in the ISO rootfs." >&2
+    echo "--- extracted Vim paths ---" >&2
+    ls -l "$TMP_VERIFY/rootfs/usr/bin/"*vim* "$TMP_VERIFY/rootfs/usr/bin/"*vi* 2>/dev/null || true
+    if [ -L "$TMP_VERIFY/rootfs/usr/bin/vim" ]; then echo "Vim symlink target: $(readlink "$TMP_VERIFY/rootfs/usr/bin/vim")" >&2; fi
     exit 1
 fi
 
