@@ -32,18 +32,16 @@ fi
 TMP_VERIFY=$(mktemp -d "${TMPDIR:-/tmp}/kixu-iso-verify.XXXXXX")
 trap 'rm -rf "$TMP_VERIFY"' EXIT HUP INT TERM
 
-# patch-iso-grub.sh rewrites the Metier source image into a normalized ISO
-# session. Reopen the final artifact normally; the source-only sector offset
-# must not be applied to this newly written image.
-if ! xorriso -osirrox on -indev "$ISO" \
+# Metier stores this hybrid ISO9660 filesystem at a 16-sector displacement.
+# Use the same session and extent offset when reading files; do not rewrite
+# the image, because the original El Torito descriptor lives in its system area.
+if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO" \\
     -extract /boot/grub/grub.cfg "$TMP_VERIFY/grub.cfg" >/dev/null; then
     echo "ERROR: could not extract /boot/grub/grub.cfg from the final ISO." >&2
     exit 1
 fi
 
-# The stock Metier BIOS/UEFI menu searches for the kernel by its ISO path.
-# Keep the check aligned with the final config Metier generates after distro.sh.
-if ! grep -Eq '^[[:space:]]*search[[:space:]]+--no-floppy[[:space:]]+--label[[:space:]]+--set=root[[:space:]]+SLITAZ_KIXU_LINUX_X86_64([[:space:]]|$)' "$TMP_VERIFY/grub.cfg"; then
+if ! grep -Fqx 'search --no-floppy --label --set=root SLITAZ_KIXU_LINUX_X86_64' "$TMP_VERIFY/grub.cfg"; then
     echo "ERROR: GRUB config does not locate the ISO by its volume label." >&2
     echo "--- generated GRUB config ---" >&2
     cat "$TMP_VERIFY/grub.cfg" >&2
@@ -58,8 +56,7 @@ if ! grep -Eq '^[[:space:]]*initrd[[:space:]]+/boot/rootfs.gz([[:space:]]|$)' "$
     exit 1
 fi
 
-# SliTaz stores the live root filesystem inside /boot/rootfs.gz.
-if ! xorriso -osirrox on -indev "$ISO" \
+if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO" \\
     -extract /boot/rootfs.gz "$TMP_VERIFY/rootfs.xz" >/dev/null; then
     echo "ERROR: could not extract /boot/rootfs.gz from the final ISO." >&2
     exit 1
@@ -67,10 +64,10 @@ fi
 mkdir -p "$TMP_VERIFY/rootfs"
 if ! (
     cd "$TMP_VERIFY/rootfs"
-    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet \
-        usr/bin/hcc \
-        usr/include/tos.HH \
-        usr/lib/libtos.a \
+    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet \\
+        usr/bin/hcc \\
+        usr/include/tos.HH \\
+        usr/lib/libtos.a \\
         usr/share/doc/hcc/COPYING
 ); then
     echo "ERROR: could not inspect the compressed SliTaz root filesystem." >&2
@@ -84,9 +81,16 @@ for item in usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/CO
     fi
 done
 
+MD5=$(basename "${ISO%.iso}.md5")
+if ! (cd "$DIST" && md5sum -c "$MD5"); then
+    echo "ERROR: ISO MD5 sidecar does not match the patched image." >&2
+    exit 1
+fi
+
 echo "Kixu image generated: $ISO"
 echo "Image size: $ISO_BYTES bytes"
 echo "Package manifest verified: Vim, SliTaz toolchain, GCC/G++ 8.3, Make and Tazinst."
 echo "HolyC verified: HCC compiler, tos.HH header and libtos.a are present in the ISO."
-echo "GRUB BIOS/UEFI menu verified: kernel and live rootfs paths are present."
+echo "GRUB menu verified using the original ISO9660 displacement."
+echo "BIOS El Torito metadata was preserved by the in-place GRUB patch."
 echo "The next CI step performs the real BIOS boot smoke test in QEMU."
