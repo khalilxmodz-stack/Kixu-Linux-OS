@@ -6,16 +6,12 @@ import sys
 from pathlib import Path
 
 LABEL = "SLITAZ_KIXU_LINUX_X86_64"
-OLD_EARLY = "search --no-floppy --file --set=root $GRUB_MARK"
+EARLY_OPEN = 'cat > "$_gdir/early.cfg" <<EOT'
 NEW_EARLY = (
     "search --no-floppy --label --set=root "
     + LABEL
     + r" && set prefix=(\$root)/boot/grub"
 )
-
-
-def newline_of(line: str) -> str:
-    return "\r\n" if line.endswith("\r\n") else "\n" if line.endswith("\n") else ""
 
 
 def main() -> int:
@@ -28,6 +24,39 @@ def main() -> int:
         raise RuntimeError("Metier GRUB builder not found: " + str(path))
 
     lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    openings = [i for i, line in enumerate(lines) if line.strip() == EARLY_OPEN]
+    if len(openings) != 1:
+        raise RuntimeError(
+            "Expected exactly one BIOS early.cfg heredoc; found " + str(len(openings))
+        )
+
+    start = openings[0]
+    endings = [
+        i for i in range(start + 1, len(lines))
+        if lines[i].strip() == "EOT"
+    ]
+    if not endings:
+        raise RuntimeError("Could not find the end of the BIOS early.cfg heredoc")
+    end = endings[0]
+
+    # Replace the entire embedded config, not just one legacy search line.
+    # Metier currently emits a second fallback pointing into its build tree
+    # (/@slitaz/boot); leaving it behind makes GRUB fail after label search.
+    newline = "\r\n" if lines[start].endswith("\r\n") else "\n"
+    desired = NEW_EARLY + newline
+    previous = "".join(lines[start + 1:end])
+    if previous == desired:
+        print("BIOS El Torito early.cfg already contains only the ISO-label search")
+    else:
+        lines[start + 1:end] = [desired]
+        print("Replaced the complete BIOS El Torito early.cfg with the ISO-label search")
+
+    early = "".join(lines[start + 1:end])
+    if early.count("search --no-floppy --label --set=root " + LABEL) != 1:
+        raise RuntimeError("Correct ISO-label search is not present exactly once")
+    if "@slitaz" in early or "GRUB_MARK" in early or "search --file" in early:
+        raise RuntimeError("A stale build-tree search remains in BIOS early.cfg")
+
     output_matches = [
         i for i, line in enumerate(lines)
         if '-o "$ROOTCD/boot/grub/eltorito.img"' in line
@@ -39,33 +68,6 @@ def main() -> int:
         )
 
     output_index = output_matches[0]
-    early_start = max(0, output_index - 20)
-    old_matches = [
-        i for i in range(early_start, output_index)
-        if OLD_EARLY in lines[i]
-    ]
-    new_matches = [
-        i for i in range(early_start, output_index)
-        if NEW_EARLY in lines[i]
-    ]
-
-    if len(old_matches) == 1:
-        i = old_matches[0]
-        indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
-        ending = newline_of(lines[i])
-        lines[i] = indent + NEW_EARLY + ending
-        print("Patched the BIOS El Torito early.cfg search to use ISO label " + LABEL)
-    elif len(old_matches) == 0 and len(new_matches) == 1:
-        print("BIOS El Torito early.cfg already searches for ISO label " + LABEL)
-    else:
-        raise RuntimeError(
-            "Expected one early.cfg search near the BIOS El Torito image (old="
-            + str(len(old_matches))
-            + ", corrected="
-            + str(len(new_matches))
-            + ")"
-        )
-
     end_candidates = [
         i for i in range(output_index + 1, len(lines))
         if "grub-mkimage i386-pc-eltorito failed" in lines[i]
@@ -94,15 +96,14 @@ def main() -> int:
         print("BIOS El Torito GRUB modules already include search_label")
 
     updated = "".join(lines)
-    if any(OLD_EARLY in lines[i] for i in range(early_start, output_index)):
-        raise RuntimeError("Old file-based search remains in the BIOS El Torito early config")
-    if sum(1 for i in range(early_start, output_index) if NEW_EARLY in lines[i]) != 1:
-        raise RuntimeError("Corrected ISO-label search is not present exactly once in BIOS early config")
+    if "@slitaz" in early or "GRUB_MARK" in early:
+        raise RuntimeError("Old build-tree paths remain in BIOS early.cfg")
     if "search_label" not in lines[module_index]:
         raise RuntimeError("search_label was not included in the BIOS El Torito module list")
 
     path.write_text(updated, encoding="utf-8")
-    print("Verified the active BIOS El Torito early-config and module list.")
+    print("Verified that BIOS early.cfg contains no legacy fallback path.")
+    print("Verified the BIOS El Torito early-config and module list.")
     return 0
 
 
