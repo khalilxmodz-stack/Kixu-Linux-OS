@@ -35,10 +35,19 @@ if [ "$status" -ne 0 ] && [ "$status" -ne 124 ]; then
     exit "$status"
 fi
 
-if ! grep -Eqi 'Linux version|Kixu Linux|Welcome to Kixu|login:' "$LOG"; then
-    echo "ERROR: the Kixu kernel or login prompt did not appear on the serial console." >&2
+if ! grep -Eqi 'Linux version|Kixu Linux' "$LOG"; then
+    echo "ERROR: the Kixu kernel did not appear on the serial console." >&2
     echo "The build-time serial console is enabled; inspect the captured QEMU log above." >&2
     exit 1
 fi
 
-echo "QEMU BIOS boot smoke test passed: Kixu Linux reached the kernel/login stage."
+# A kernel banner or login prompt alone is not a successful workspace boot.
+# The serial getty must autologin and launch the actual Kixu terminal UI.
+if ! grep -Fq 'KIXU TERMINAL STUDIO' "$LOG"; then
+    echo "ERROR: Kixu Terminal Studio did not start automatically on the live console." >&2
+    echo "--- last 100 lines of QEMU log ---" >&2
+    tail -n 100 "$LOG" >&2
+    exit 1
+fi
+
+echo "QEMU BIOS boot smoke test passed: the kernel booted and Kixu Terminal Studio opened automatically."
