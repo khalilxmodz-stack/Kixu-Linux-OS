@@ -9,6 +9,7 @@ scripts/build-holyc.sh
 scripts/patch-metier-grub.py
 scripts/verify-iso.sh
 scripts/test-boot.sh
+scripts/test-vim-qemu.py
 flavor/distro.sh
 overlay/etc/init.d/local.sh
 overlay/etc/profile.d/kixu-autostart.sh
@@ -54,11 +55,12 @@ done
 
 sh -n "$ROOT/overlay/etc/profile.d/kixu-autostart.sh"
 
-python3 - "$ROOT/scripts/patch-metier-grub.py" <<'PY'
+python3 - "$ROOT/scripts/patch-metier-grub.py" "$ROOT/scripts/test-vim-qemu.py" <<'PY'
 import ast
 from pathlib import Path
 import sys
-ast.parse(Path(sys.argv[1]).read_text(encoding="utf-8"))
+for path in sys.argv[1:]:
+    ast.parse(Path(path).read_text(encoding="utf-8"))
 PY
 
 echo "Kixu source checks passed."
