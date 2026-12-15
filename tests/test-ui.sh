@@ -1,11 +1,12 @@
 #!/bin/sh
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-UI="$ROOT/overlay/usr/local/bin/kixu-ui"; LAUNCHER="$ROOT/overlay/usr/local/bin/kixu"; THEME="$ROOT/overlay/etc/kixu/dialogrc"; AUTOLOGIN="$ROOT/overlay/usr/local/bin/kixu-login"; LOCAL_INIT="$ROOT/overlay/etc/init.d/local.sh"; PROFILE="$ROOT/overlay/etc/profile.d/kixu-autostart.sh"
+UI="$ROOT/overlay/usr/local/bin/kixu-ui"; LAUNCHER="$ROOT/overlay/usr/local/bin/kixu"; THEME="$ROOT/overlay/etc/kixu/dialogrc"; VIM_LAUNCHER="$ROOT/overlay/usr/local/bin/kixu-vim"; AUTOLOGIN="$ROOT/overlay/usr/local/bin/kixu-login"; LOCAL_INIT="$ROOT/overlay/etc/init.d/local.sh"; PROFILE="$ROOT/overlay/etc/profile.d/kixu-autostart.sh"
 [ -x "$UI" ] || { echo "Kixu UI is not executable." >&2; exit 1; }
 [ -x "$LAUNCHER" ] || { echo "Kixu launcher is not executable." >&2; exit 1; }
+[ -x "$VIM_LAUNCHER" ] || { echo "Kixu Vim launcher is not executable." >&2; exit 1; }
 [ -f "$THEME" ] || { echo "Kixu dark theme is missing." >&2; exit 1; }
-sh -n "$UI"; sh -n "$LAUNCHER"; sh -n "$AUTOLOGIN"; sh -n "$LOCAL_INIT"; sh -n "$PROFILE"
+sh -n "$UI"; sh -n "$LAUNCHER"; sh -n "$VIM_LAUNCHER"; sh -n "$AUTOLOGIN"; sh -n "$LOCAL_INIT"; sh -n "$PROFILE"
 [ -f "$AUTOLOGIN" ] && [ -f "$LOCAL_INIT" ] && [ -f "$PROFILE" ] || { echo "Kixu live-console startup files are missing." >&2; exit 1; }
 grep -Fq "getty -n -l /usr/local/bin/kixu-login" "$LOCAL_INIT"
 grep -Fq "/dev/tty0|/dev/tty1|/dev/ttyS0" "$PROFILE"
@@ -23,6 +24,11 @@ grep -q 'sys/bus/usb/devices' "$UI"
 grep -q 'run_project()' "$UI"
 grep -q 'VIM - Vi IMproved' "$ROOT/overlay/usr/local/bin/kixu-check"
 grep -q 'set relativenumber' "$UI"
+grep -q 'launch_vim()' "$UI"
+grep -Fq '/usr/local/bin/kixu-vim "$@"' "$UI"
+! grep -Eq '(^|[;&[:space:]])vim([[:space:]]|$)' "$UI" || { echo "Terminal Studio must use the dedicated Vim TTY launcher." >&2; exit 1; }
+grep -Fq '< /dev/tty > /dev/tty 2>&1' "$VIM_LAUNCHER"
+grep -Fq 'stty sane < /dev/tty' "$VIM_LAUNCHER"
 grep -q 'gcc-83' "$UI"
 grep -q 'g++-83' "$UI"
 grep -Fq 'autocmd BufRead,BufNewFile *.hc' "$UI"
