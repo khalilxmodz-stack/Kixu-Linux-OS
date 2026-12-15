@@ -1,0 +1,10 @@
+#!/bin/sh
+# BusyBox getty runs this program as root on the live console.
+# The live user's UID is assigned during the SliTaz boot initialization.
+live_user=$(awk -F: '$3 >= 1000 && $3 < 1100 { print $1; exit }' /etc/passwd)
+
+if [ -z "$live_user" ]; then
+    exec /bin/login "$@"
+fi
+
+exec /bin/su -l "$live_user" -c '/bin/sh -l'
