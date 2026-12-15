@@ -37,12 +37,14 @@ menuentry "Kixu Linux - Live" {
 }
 GRUB
 
-# Metier's source image has its ISO9660 session at sector 16 and its file
-# extents displaced by 16 sectors. These options apply only while reading
-# that source image. xorriso writes a normalized output image, which it
-# subsequently reopens at its normal session start.
-if ! xorriso -load sbsector 16 -displacement 16 \
-    -indev "$ISO" -outdev "$PATCHED" \
+# Metier writes a conventional ISO image whose ISO9660 volume descriptors
+# begin at the standard LBA 16. xorriso already understands that layout.
+# Applying -load sbsector 16 together with -displacement 16 shifts the
+# volume-descriptor/El-Torito layout a second time; SeaBIOS then cannot find
+# the boot catalog and reports "Could not read from CDROM (code 0004)".
+# Re-open the image without offsets and replay its existing BIOS/UEFI boot
+# settings so the boot catalog, ESP and hybrid system area stay consistent.
+if ! xorriso -indev "$ISO" -outdev "$PATCHED" \
     -map "$WORK/grub.cfg" /boot/grub/grub.cfg \
     -boot_image any replay -commit -end; then
     echo "ERROR: xorriso could not replace GRUB while replaying the hybrid boot setup." >&2
@@ -71,4 +73,4 @@ fi
 mv "$PATCHED" "$ISO"
 echo "Patched GRUB menu in hybrid ISO: $ISO"
 echo "Original size: $ORIGINAL_BYTES bytes; patched size: $PATCHED_BYTES bytes"
-echo "BIOS/UEFI root lookup uses ISO label SLITAZ_KIXU_LINUX_X86_64."
+echo "BIOS/UEFI boot metadata replayed without changing the standard ISO sector layout."
