@@ -9,6 +9,7 @@ import pty
 import select
 import struct
 import subprocess
+import shutil
 import sys
 import termios
 import time
@@ -26,7 +27,7 @@ def main() -> int:
         return 2
 
     qemu = os.environ.get("QEMU", "qemu-system-x86_64")
-    if subprocess.call(["sh", "-c", "command -v " + qemu + " >/dev/null 2>&1"]) != 0:
+    if shutil.which(qemu) is None:
         print(f"ERROR: QEMU executable not found: {qemu}", file=sys.stderr)
         return 2
 
@@ -76,8 +77,9 @@ def main() -> int:
 
     try:
         print("Booting Kixu ISO in QEMU and waiting for Terminal Studio...", flush=True)
-        read_until(b"KIXU TERMINAL STUDIO", 150, "Kixu Terminal Studio")
-        time.sleep(1.0)
+        read_until(b"KIXU TERMINAL STUDIO", 150, "Kixu Terminal Studio title")
+        read_until(b"Select a workspace tool", 30, "Terminal Studio main menu")
+        time.sleep(0.5)
 
         # Dialog menus are tag-addressable: select tag 1 (Open Vim editor).
         transcript.clear()
