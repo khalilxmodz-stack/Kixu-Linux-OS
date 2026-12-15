@@ -1,11 +1,16 @@
 #!/bin/sh
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-UI="$ROOT/overlay/usr/local/bin/kixu-ui"; LAUNCHER="$ROOT/overlay/usr/local/bin/kixu"; THEME="$ROOT/overlay/etc/kixu/dialogrc"
+UI="$ROOT/overlay/usr/local/bin/kixu-ui"; LAUNCHER="$ROOT/overlay/usr/local/bin/kixu"; THEME="$ROOT/overlay/etc/kixu/dialogrc"; AUTOLOGIN="$ROOT/overlay/usr/local/bin/kixu-login"; LOCAL_INIT="$ROOT/overlay/etc/init.d/local.sh"; PROFILE="$ROOT/overlay/etc/profile.d/kixu-autostart.sh"
 [ -x "$UI" ] || { echo "Kixu UI is not executable." >&2; exit 1; }
 [ -x "$LAUNCHER" ] || { echo "Kixu launcher is not executable." >&2; exit 1; }
 [ -f "$THEME" ] || { echo "Kixu dark theme is missing." >&2; exit 1; }
-sh -n "$UI"; sh -n "$LAUNCHER"
+sh -n "$UI"; sh -n "$LAUNCHER"; sh -n "$AUTOLOGIN"; sh -n "$LOCAL_INIT"; sh -n "$PROFILE"
+[ -f "$AUTOLOGIN" ] && [ -f "$LOCAL_INIT" ] && [ -f "$PROFILE" ] || { echo "Kixu live-console startup files are missing." >&2; exit 1; }
+grep -Fq "getty -n -l /usr/local/bin/kixu-login" "$LOCAL_INIT"
+grep -Fq "/dev/tty1|/dev/ttyS0" "$PROFILE"
+grep -Fq "/usr/local/bin/kixu" "$PROFILE"
+grep -Fq "su -l \"$live_user\" -c" "$AUTOLOGIN"
 grep -q 'screen_color = (WHITE,BLACK' "$THEME"
 grep -q 'dialog_color = (WHITE,BLACK' "$THEME"
 grep -q 'title_color = (CYAN,BLACK' "$THEME"
