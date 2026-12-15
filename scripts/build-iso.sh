@@ -81,6 +81,13 @@ if [ ! -f "$UPSTREAM_BASE/receipt" ] || [ ! -f "$UPSTREAM_BASE/packages.list" ];
     exit 1
 fi
 
+# Diagnostic: expose the exact upstream commands that create the BIOS loader.
+# Metier's EFI and BIOS loaders can carry an embedded early-config separate
+# from the final /boot/grub/grub.cfg stored in the ISO filesystem.
+echo "Inspecting Metier's GRUB BIOS/EFI builder before image creation..."
+grep -R -n -E 'grub-mk(image|rescue|standalone)|boot_hybrid|eltorito\.img|@slitaz' \
+    "$BASE/repos/metier" --exclude-dir=.hg --exclude='*.tazpkg' 2>/dev/null | head -120 || true
+
 rm -rf "$CUSTOM"
 mkdir -p "$CUSTOM"
 cp -a "$UPSTREAM_BASE/." "$CUSTOM/"
