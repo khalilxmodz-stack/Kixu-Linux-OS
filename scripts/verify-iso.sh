@@ -78,7 +78,7 @@ fi
 mkdir -p "$TMP_VERIFY/rootfs"
 if ! (
     cd "$TMP_VERIFY/rootfs"
-    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/COPYING etc/inittab etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login
+    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/COPYING etc/inittab etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login usr/local/bin/kixu-vim
 ); then
     echo "ERROR: could not inspect the compressed SliTaz root filesystem." >&2
     exit 1
