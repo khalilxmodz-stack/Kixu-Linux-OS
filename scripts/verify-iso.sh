@@ -78,10 +78,7 @@ fi
 mkdir -p "$TMP_VERIFY/rootfs"
 if ! (
     cd "$TMP_VERIFY/rootfs"
-    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet          usr/bin/hcc          usr/include/tos.HH          usr/lib/libtos.a          usr/share/doc/hcc/COPYING \\
-          etc/init.d/local.sh \\
-          etc/profile.d/kixu-autostart.sh \\
-          usr/local/bin/kixu-login
+    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/COPYING etc/inittab etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login
 ); then
     echo "ERROR: could not inspect the compressed SliTaz root filesystem." >&2
     exit 1
@@ -93,6 +90,11 @@ for item in usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/CO
         exit 1
     fi
 done
+
+if ! grep -Fq 'tty1::respawn:/sbin/getty -n -l /usr/local/bin/kixu-login 38400 tty1 linux' "$TMP_VERIFY/rootfs/etc/inittab"; then
+    echo "ERROR: ISO inittab does not autostart Kixu on the primary console." >&2
+    exit 1
+fi
 
 for item in etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login; do
     if [ ! -s "$TMP_VERIFY/rootfs/$item" ]; then
