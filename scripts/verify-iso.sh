@@ -40,8 +40,8 @@ if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO"      -
     exit 1
 fi
 
-if ! grep -Fqx 'search --no-floppy --label --set=root SLITAZ_KIXU_LINUX_X86_64' "$TMP_VERIFY/grub.cfg"; then
-    echo "ERROR: GRUB config does not locate the ISO by its volume label." >&2
+if ! grep -Fqx 'search --no-floppy --file --set=root /boot/bzImage' "$TMP_VERIFY/grub.cfg"; then
+    echo "ERROR: GRUB config does not locate the kernel file on the ISO." >&2
     echo "--- generated GRUB config ---" >&2
     cat "$TMP_VERIFY/grub.cfg" >&2
     exit 1
