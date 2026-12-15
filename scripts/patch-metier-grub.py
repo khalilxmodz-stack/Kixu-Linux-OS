@@ -87,9 +87,15 @@ def main() -> int:
         and not lines[i].lstrip().startswith("#")
     ]
     if len(module_lines) != 1:
+        excerpt_start = max(0, start - 18)
+        excerpt_end = min(len(lines), end + 3)
+        excerpt = "".join(lines[excerpt_start:excerpt_end])
         raise RuntimeError(
             "Expected one BIOS GRUB module list containing iso9660, linux and normal; found "
             + str(len(module_lines))
+            + "\\n--- Metier BIOS grub-mkimage source excerpt ---\\n"
+            + excerpt
+            + "\\n--- end excerpt ---"
         )
     mi = module_lines[0]
     if not re.search(r"\bsearch_label\b", lines[mi]):
