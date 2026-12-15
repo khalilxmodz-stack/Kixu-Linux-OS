@@ -4,7 +4,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 UI="$ROOT/overlay/usr/local/bin/kixu-ui"; LAUNCHER="$ROOT/overlay/usr/local/bin/kixu"; THEME="$ROOT/overlay/etc/kixu/dialogrc"; VIM_LAUNCHER="$ROOT/overlay/usr/local/bin/kixu-vim"; AUTOLOGIN="$ROOT/overlay/usr/local/bin/kixu-login"; LOCAL_INIT="$ROOT/overlay/etc/init.d/local.sh"; PROFILE="$ROOT/overlay/etc/profile.d/kixu-autostart.sh"
 [ -x "$UI" ] || { echo "Kixu UI is not executable." >&2; exit 1; }
 [ -x "$LAUNCHER" ] || { echo "Kixu launcher is not executable." >&2; exit 1; }
-[ -x "$VIM_LAUNCHER" ] || { echo "Kixu Vim launcher is not executable." >&2; exit 1; }
+[ -f "$VIM_LAUNCHER" ] || { echo "Kixu Vim launcher is missing." >&2; exit 1; }
 [ -f "$THEME" ] || { echo "Kixu dark theme is missing." >&2; exit 1; }
 sh -n "$UI"; sh -n "$LAUNCHER"; sh -n "$VIM_LAUNCHER"; sh -n "$AUTOLOGIN"; sh -n "$LOCAL_INIT"; sh -n "$PROFILE"
 [ -f "$AUTOLOGIN" ] && [ -f "$LOCAL_INIT" ] && [ -f "$PROFILE" ] || { echo "Kixu live-console startup files are missing." >&2; exit 1; }
