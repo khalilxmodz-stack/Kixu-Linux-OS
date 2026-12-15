@@ -11,11 +11,11 @@ SECTOR = 2048
 VOLUME_DESCRIPTOR_SCAN = range(16, 80)
 
 GRUB_CONFIG = b"""# Kixu Linux boot menu.
-# Use the ISO volume label instead of a build-host file-search path.
+# Locate the kernel on the ISO itself, not in the Metier staging tree.
 set default=0
 set timeout=5
 
-search --no-floppy --label --set=root SLITAZ_KIXU_LINUX_X86_64
+search --no-floppy --file --set=root /boot/bzImage
 set prefix=($root)/boot/grub
 
 serial --unit=0 --speed=115200
