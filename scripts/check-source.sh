@@ -10,6 +10,9 @@ scripts/patch-metier-grub.py
 scripts/verify-iso.sh
 scripts/test-boot.sh
 flavor/distro.sh
+overlay/etc/init.d/local.sh
+overlay/etc/profile.d/kixu-autostart.sh
+overlay/usr/local/bin/kixu-login
 overlay/etc/issue
 overlay/etc/motd
 overlay/etc/kixu/dialogrc
@@ -42,10 +45,13 @@ done
 for script in scripts/build-iso.sh scripts/build-holyc.sh scripts/check-source.sh scripts/verify-iso.sh scripts/test-boot.sh \
     flavor/distro.sh tests/test-samples.sh tests/test-ui.sh tests/test-holyc.sh \
     overlay/usr/local/bin/kixu overlay/usr/local/bin/kixu-ui \
+    overlay/etc/init.d/local.sh overlay/usr/local/bin/kixu-login \\
     overlay/usr/local/bin/kixu-info overlay/usr/local/bin/kixu-check overlay/usr/local/bin/kixu-save overlay/usr/local/bin/kixu-holyc
 do
     sh -n "$ROOT/$script"
 done
+
+sh -n "$ROOT/overlay/etc/profile.d/kixu-autostart.sh"
 
 python3 - "$ROOT/scripts/patch-metier-grub.py" <<'PY'
 import ast
