@@ -35,8 +35,7 @@ trap 'rm -rf "$TMP_VERIFY"' EXIT HUP INT TERM
 # Metier stores this hybrid ISO9660 filesystem at a 16-sector displacement.
 # Use the same session and extent offset when reading files; do not rewrite
 # the image, because the original El Torito descriptor lives in its system area.
-if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO" \\
-    -extract /boot/grub/grub.cfg "$TMP_VERIFY/grub.cfg" >/dev/null; then
+if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO"      -extract /boot/grub/grub.cfg "$TMP_VERIFY/grub.cfg" >/dev/null; then
     echo "ERROR: could not extract /boot/grub/grub.cfg from the final ISO." >&2
     exit 1
 fi
@@ -56,19 +55,14 @@ if ! grep -Eq '^[[:space:]]*initrd[[:space:]]+/boot/rootfs.gz([[:space:]]|$)' "$
     exit 1
 fi
 
-if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO" \\
-    -extract /boot/rootfs.gz "$TMP_VERIFY/rootfs.xz" >/dev/null; then
+if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO"      -extract /boot/rootfs.gz "$TMP_VERIFY/rootfs.xz" >/dev/null; then
     echo "ERROR: could not extract /boot/rootfs.gz from the final ISO." >&2
     exit 1
 fi
 mkdir -p "$TMP_VERIFY/rootfs"
 if ! (
     cd "$TMP_VERIFY/rootfs"
-    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet \\
-        usr/bin/hcc \\
-        usr/include/tos.HH \\
-        usr/lib/libtos.a \\
-        usr/share/doc/hcc/COPYING
+    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet          usr/bin/hcc          usr/include/tos.HH          usr/lib/libtos.a          usr/share/doc/hcc/COPYING
 ); then
     echo "ERROR: could not inspect the compressed SliTaz root filesystem." >&2
     exit 1
