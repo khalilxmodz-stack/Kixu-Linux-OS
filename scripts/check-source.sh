@@ -20,6 +20,7 @@ overlay/etc/skel/.vimrc
 overlay/usr/share/vim/vimfiles/syntax/holyc.vim
 overlay/usr/local/bin/kixu
 overlay/usr/local/bin/kixu-ui
+overlay/usr/local/bin/kixu-vim
 overlay/usr/local/bin/kixu-info
 overlay/usr/local/bin/kixu-check
 overlay/usr/local/bin/kixu-save
@@ -32,6 +33,7 @@ docs/holyc.md
 docs/terminal-interface.md
 tests/test-samples.sh
 tests/test-ui.sh
+tests/test-vim-launch.sh
 tests/test-holyc.sh
 "
 
@@ -43,8 +45,8 @@ for file in $required_files; do
 done
 
 for script in scripts/build-iso.sh scripts/build-holyc.sh scripts/check-source.sh scripts/verify-iso.sh scripts/test-boot.sh \
-    flavor/distro.sh tests/test-samples.sh tests/test-ui.sh tests/test-holyc.sh \
-    overlay/usr/local/bin/kixu overlay/usr/local/bin/kixu-ui \
+    flavor/distro.sh tests/test-samples.sh tests/test-ui.sh tests/test-vim-launch.sh tests/test-holyc.sh \
+    overlay/usr/local/bin/kixu overlay/usr/local/bin/kixu-ui overlay/usr/local/bin/kixu-vim \
     overlay/etc/init.d/local.sh overlay/usr/local/bin/kixu-login overlay/usr/local/bin/kixu-info overlay/usr/local/bin/kixu-check overlay/usr/local/bin/kixu-save overlay/usr/local/bin/kixu-holyc
 do
     sh -n "$ROOT/$script"
