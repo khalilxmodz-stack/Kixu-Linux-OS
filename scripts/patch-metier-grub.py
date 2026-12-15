@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Patch the BIOS El Torito GRUB early-config and required module only."""
+"""Patch the BIOS El Torito GRUB early-config to locate the kernel file."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-LABEL = "SLITAZ_KIXU_LINUX_X86_64"
 EARLY_OPEN = 'cat > "$_gdir/early.cfg" <<EOT'
 NEW_EARLY = (
-    "search --no-floppy --label --set=root "
-    + LABEL
-    + r" && set prefix=(\$root)/boot/grub"
+    r"search --no-floppy --file --set=root /boot/bzImage "
+    r"&& set prefix=(\$root)/boot/grub"
 )
 
 
@@ -39,23 +37,23 @@ def main() -> int:
         raise RuntimeError("Could not find the end of the BIOS early.cfg heredoc")
     end = endings[0]
 
-    # Replace the entire embedded config, not just one legacy search line.
-    # Metier currently emits a second fallback pointing into its build tree
-    # (/@slitaz/boot); leaving it behind makes GRUB fail after label search.
+    # Replace the complete embedded config. The kernel is stored at /boot/bzImage
+    # in the final ISO; Metier's stock /@slitaz build-tree path is not present there.
     newline = "\r\n" if lines[start].endswith("\r\n") else "\n"
     desired = NEW_EARLY + newline
     previous = "".join(lines[start + 1:end])
     if previous == desired:
-        print("BIOS El Torito early.cfg already contains only the ISO-label search")
+        print("BIOS El Torito early.cfg already searches for /boot/bzImage")
     else:
         lines[start + 1:end] = [desired]
-        print("Replaced the complete BIOS El Torito early.cfg with the ISO-label search")
+        print("Replaced BIOS El Torito early.cfg with a direct /boot/bzImage search")
 
     early = "".join(lines[start + 1:end])
-    if early.count("search --no-floppy --label --set=root " + LABEL) != 1:
-        raise RuntimeError("Correct ISO-label search is not present exactly once")
-    if "@slitaz" in early or "GRUB_MARK" in early or "search --file" in early:
-        raise RuntimeError("A stale build-tree search remains in BIOS early.cfg")
+    expected_search = "search --no-floppy --file --set=root /boot/bzImage"
+    if early.count(expected_search) != 1:
+        raise RuntimeError("The BIOS early config must search /boot/bzImage exactly once")
+    if "@slitaz" in early or "GRUB_MARK" in early or "SLITAZ_KIXU_LINUX_X86_64" in early:
+        raise RuntimeError("A stale build-tree or volume-label search remains in BIOS early.cfg")
 
     output_matches = [
         i for i, line in enumerate(lines)
@@ -82,28 +80,20 @@ def main() -> int:
     ]
     if len(module_matches) != 1:
         raise RuntimeError(
-            "Expected one BIOS grub-mkimage module line with search_fs_file and configfile; found "
+            "Expected one BIOS grub-mkimage module line containing search_fs_file; found "
             + str(len(module_matches))
         )
 
     module_index = module_matches[0]
-    if "search_label" not in lines[module_index]:
-        lines[module_index] = lines[module_index].replace(
-            "search_fs_file", "search_fs_file search_label", 1
-        )
-        print("Added search_label to the BIOS El Torito GRUB modules")
-    else:
-        print("BIOS El Torito GRUB modules already include search_label")
+    if "search_fs_file" not in lines[module_index]:
+        raise RuntimeError("search_fs_file is missing from the BIOS GRUB module list")
 
     updated = "".join(lines)
     if "@slitaz" in early or "GRUB_MARK" in early:
         raise RuntimeError("Old build-tree paths remain in BIOS early.cfg")
-    if "search_label" not in lines[module_index]:
-        raise RuntimeError("search_label was not included in the BIOS El Torito module list")
-
     path.write_text(updated, encoding="utf-8")
-    print("Verified that BIOS early.cfg contains no legacy fallback path.")
-    print("Verified the BIOS El Torito early-config and module list.")
+    print("Verified BIOS early.cfg searches for the actual kernel path /boot/bzImage.")
+    print("Verified the BIOS El Torito search_fs_file module is included.")
     return 0
 
 
