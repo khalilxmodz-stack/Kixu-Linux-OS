@@ -92,6 +92,8 @@ grep -R -n -E 'grub-mk(image|rescue|standalone)|boot_hybrid|eltorito\.img|@slita
 # Fix the BIOS GRUB early-config before grub-mkimage embeds it. The upstream
 # staging path /@slitaz/boot is absent from the final ISO, where files live under /boot.
 python3 "$ROOT/scripts/patch-metier-grub.py" "$BASE/repos/metier/lib/grub.sh"
+echo "Patched BIOS GRUB source excerpt:"
+sed -n '312,330p' "$BASE/repos/metier/lib/grub.sh"
 # Keep the cached Mercurial checkout clean for future workflow runs.
 trap 'hg -R "$BASE/repos/metier" revert --no-backup lib/grub.sh >/dev/null 2>&1 || true' EXIT
 
