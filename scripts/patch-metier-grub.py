@@ -47,6 +47,7 @@ def main() -> int:
         print("BIOS El Torito early.cfg already loads /boot/grub/grub.cfg explicitly")
     else:
         lines[start + 1:end] = desired_lines
+        end = start + 1 + len(desired_lines)
         print("Replaced BIOS El Torito early.cfg with explicit kernel search and configfile")
 
     early_lines = [
