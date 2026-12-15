@@ -62,7 +62,7 @@ On Debian/Ubuntu x86_64:
 
 \`\`\`sh
 sudo apt-get update
-sudo apt-get install -y build-essential cmake git mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86 dialog
+sudo apt-get install -y build-essential cmake git mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86 dialog util-linux vim
 sh scripts/check-source.sh
 sh tests/test-samples.sh
 sh tests/test-ui.sh
@@ -72,6 +72,7 @@ sh tests/test-holyc.sh
 sh scripts/build-iso.sh
 sh scripts/verify-iso.sh
 sh scripts/test-boot.sh
+python3 scripts/test-vim-qemu.py dist/*.iso
 \`\`\`
 
 Output is written to \`dist/\`. The first build downloads SliTaz Metier, flavor sources, and required packages.
