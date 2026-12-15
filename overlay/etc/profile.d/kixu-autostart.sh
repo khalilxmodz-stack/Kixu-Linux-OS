@@ -13,5 +13,6 @@ KIXU_AUTOSTART_STARTED=1
 export KIXU_AUTOSTART_STARTED
 
 if [ -x /usr/local/bin/kixu ]; then
+    printf "\\nKIXU TERMINAL STUDIO: starting...\\n"
     /usr/local/bin/kixu
 fi
