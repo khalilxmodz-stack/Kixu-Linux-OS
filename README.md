@@ -18,7 +18,7 @@ kixu
 
 ### Main menu
 
-- **Vim** — launch the full Vim editor through `kixu-vim`, which attaches stdin/stdout directly to the active console, restores sane terminal settings on exit, and reports launch errors instead of hiding them. The same launcher is used by File Manager's **Edit in Vim** action.
+- **Vim** — launch the full Vim editor through `kixu-vim`, which attaches stdin/stdout directly to the active console, restores sane terminal settings on exit, and retries with a clean profile if a user vimrc causes a startup abort. The same launcher is used by File Manager's **Edit in Vim** action.
 - **C / C++ project creation** — starter source files and Makefiles in \`~/projects\`.
 - **File Manager** — interactive folder navigation, hidden-file visibility, create files/folders, preview/edit in Vim, copy, move, rename, delete with confirmation, and file details.
 - **Project Explorer** — inspect projects and open project files.
@@ -51,7 +51,7 @@ From Terminal Studio, choose **Open Vim editor** and press `i` to enter insert m
 
 - x86_64 hybrid ISO built using SliTaz Metier.
 - The live image automatically opens Kixu Terminal Studio on the primary text console after creating the live user. Choosing **Exit to normal shell** returns to the Linux shell; the other virtual terminals remain available for recovery.
-- GitHub Actions source checks, C/C++ sample compilation, HCC build and tests, terminal UI validation, a pseudo-terminal Vim launch regression test, ISO validation, and QEMU BIOS serial-console smoke test.
+- GitHub Actions source checks, C/C++ sample compilation, HCC build and tests, terminal UI validation, a real Vim pseudo-terminal test, ISO validation, QEMU BIOS boot smoke test, and an interactive QEMU test that opens Vim, edits and saves a file, then verifies the saved contents.
 - USB installation with persistent \`/home\` via SliTaz Tazinst Frugal mode.
 
 Writing a live ISO to USB does not by itself preserve files. A separate Frugal installation is required and erases the selected USB disk. Read [docs/usb-persistence.md](docs/usb-persistence.md) first.
