@@ -12,6 +12,7 @@ done
 
 # Require the real Vim editor, not a vi-compatible BusyBox applet.
 vim --version 2>/dev/null | grep -q 'VIM - Vi IMproved' || fail "full Vim editor is missing"
+vim -Nu NONE -U NONE -n -i NONE -es -c 'qall!' >/dev/null 2>&1 || fail "Vim failed its clean startup test"
 
 for command in kixu kixu-ui; do
     command -v "$command" >/dev/null 2>&1 || fail "$command is missing"
@@ -51,4 +52,4 @@ HOLYC
 kixu-holyc --run -o "$TMPDIR_KIXU/hello-holyc" "$TMPDIR_KIXU/hello.hc" > "$TMPDIR_KIXU/holyc.log" 2>&1 || fail "HCC compile/run failed"
 grep -q "HolyC compiler OK" "$TMPDIR_KIXU/holyc.log" || fail "HolyC output was not produced"
 echo "HolyC compiler: $(command -v hcc) (AOT compile/run passed)"
-echo "Full Vim, GCC/G++ 6.3 and 8.3, HCC HolyC, Make, Dialog and Kixu Terminal Studio are available."
+echo "Full Vim (interactive launcher + clean startup), GCC/G++ 6.3 and 8.3, HCC HolyC, Make, Dialog and Kixu Terminal Studio are available."
