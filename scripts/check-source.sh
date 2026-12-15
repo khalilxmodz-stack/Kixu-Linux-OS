@@ -6,6 +6,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 required_files="
 scripts/build-iso.sh
 scripts/build-holyc.sh
+scripts/patch-metier-grub.py
 scripts/verify-iso.sh
 scripts/test-boot.sh
 flavor/distro.sh
@@ -45,5 +46,12 @@ for script in scripts/build-iso.sh scripts/build-holyc.sh scripts/check-source.s
 do
     sh -n "$ROOT/$script"
 done
+
+python3 - "$ROOT/scripts/patch-metier-grub.py" <<'PY'
+import ast
+from pathlib import Path
+import sys
+ast.parse(Path(sys.argv[1]).read_text(encoding="utf-8"))
+PY
 
 echo "Kixu source checks passed."

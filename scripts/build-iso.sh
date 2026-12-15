@@ -39,6 +39,7 @@ need_command make
 need_command gcc
 need_command cc
 need_command readelf
+need_command python3
 
 clone_or_update() {
     url=$1
@@ -87,6 +88,13 @@ fi
 echo "Inspecting Metier's GRUB BIOS/EFI builder before image creation..."
 grep -R -n -E 'grub-mk(image|rescue|standalone)|boot_hybrid|eltorito\.img|@slitaz' \
     "$BASE/repos/metier" --exclude-dir=.hg --exclude='*.tazpkg' 2>/dev/null | head -120 || true
+
+# Fix the BIOS GRUB early-config before grub-mkimage embeds it. The upstream
+# staging path /@slitaz/boot is absent from the final ISO, where files live under /boot.
+python3 "$ROOT/scripts/patch-metier-grub.py" "$BASE/repos/metier/lib/grub.sh"
+# Keep the cached Mercurial checkout clean for future workflow runs.
+trap 'hg -R "$BASE/repos/metier" revert --no-backup lib/grub.sh >/dev/null 2>&1 || true' EXIT
+
 
 rm -rf "$CUSTOM"
 mkdir -p "$CUSTOM"

@@ -55,6 +55,24 @@ if ! grep -Eq '^[[:space:]]*initrd[[:space:]]+/boot/rootfs.gz([[:space:]]|$)' "$
     exit 1
 fi
 
+
+# Check the El Torito BIOS GRUB image itself, not only the external grub.cfg.
+if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO" \
+    -extract /boot/grub/eltorito.img "$TMP_VERIFY/eltorito.img" >/dev/null; then
+    echo "ERROR: could not extract the embedded BIOS GRUB image." >&2
+    exit 1
+fi
+python3 - "$TMP_VERIFY/eltorito.img" <<'PY'
+from pathlib import Path
+import sys
+core = Path(sys.argv[1]).read_bytes()
+if b"/@slitaz/boot/bzImage" in core or b"/@slitaz/boot/grub" in core:
+    raise SystemExit("ERROR: embedded BIOS GRUB still refers to the missing /@slitaz staging path.")
+if b"/boot/bzImage" not in core or b"/boot/grub" not in core:
+    raise SystemExit("ERROR: embedded BIOS GRUB does not contain the corrected /boot paths.")
+print("Embedded BIOS GRUB early-config verified: /boot paths are embedded.")
+PY
+
 if ! xorriso -load sbsector 16 -displacement 16 -osirrox on -indev "$ISO"      -extract /boot/rootfs.gz "$TMP_VERIFY/rootfs.xz" >/dev/null; then
     echo "ERROR: could not extract /boot/rootfs.gz from the final ISO." >&2
     exit 1
