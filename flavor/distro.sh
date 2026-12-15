@@ -18,7 +18,7 @@ if [ ! -x "$ROOTFS/usr/bin/cc" ]; then
     ln -sf gcc "$ROOTFS/usr/bin/cc"
 fi
 
-for command in kixu kixu-ui kixu-info kixu-check kixu-save kixu-holyc kixu-login; do
+for command in kixu kixu-ui kixu-vim kixu-info kixu-check kixu-save kixu-holyc kixu-login; do
     if [ ! -f "$ROOTFS/usr/local/bin/$command" ]; then
         echo "Kixu build error: command is missing: $command" >&2
         exit 1
