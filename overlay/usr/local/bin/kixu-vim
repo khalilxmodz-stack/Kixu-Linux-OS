@@ -1,0 +1,40 @@
+#!/bin/sh
+# Run full Vim on the active console, never on dialog's captured command output.
+[ -n "${HOME:-}" ] || HOME=/root
+export HOME
+
+VIM_BIN=${KIXU_VIM_BIN:-/usr/bin/vim}
+if [ ! -x "$VIM_BIN" ]; then
+    VIM_BIN=$(command -v vim 2>/dev/null || true)
+fi
+if [ -z "$VIM_BIN" ] || [ ! -x "$VIM_BIN" ]; then
+    echo "Kixu Vim error: /usr/bin/vim is not executable." > /dev/tty 2>&1
+    exit 127
+fi
+if [ ! -r /dev/tty ]; then
+    echo "Kixu Vim error: no interactive terminal is available." >&2
+    exit 2
+fi
+
+case "${TERM:-}" in
+    ""|dumb) TERM=linux ;;
+esac
+export TERM
+
+# dialog and the caller may have changed console modes. Normalize the tty
+# before Vim starts, and guarantee a usable mode when Vim exits or is signalled.
+stty sane < /dev/tty 2>/dev/null || true
+restore_tty() {
+    stty sane < /dev/tty 2>/dev/null || true
+}
+trap restore_tty EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+if [ -r "$HOME/.vimrc" ]; then
+    "$VIM_BIN" -N -u "$HOME/.vimrc" -i NONE "$@" < /dev/tty > /dev/tty 2>&1
+else
+    "$VIM_BIN" -N -i NONE "$@" < /dev/tty > /dev/tty 2>&1
+fi
+exit $?
