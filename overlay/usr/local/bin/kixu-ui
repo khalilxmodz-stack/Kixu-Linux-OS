@@ -119,7 +119,7 @@ HOLYC_SOURCE
 open_file_picker() {
     selected=$(dialog_menu --fselect "$HOME/" 22 78 2>&1 >/dev/tty) || return
     [ -f "$selected" ] || { show_message "Choose an existing file."; return; }
-    clear; vim "$selected"
+    launch_vim "$selected"
 }
 file_manager() {
     current=$1
@@ -168,7 +168,7 @@ file_manager() {
         case "$action" in
             open) current=$selected ;;
             view) show_file "$selected" ;;
-            edit) clear; vim "$selected"; clear ;;
+            edit) launch_vim "$selected" ;;
             info)
                 tmp=$(mktemp /tmp/kixu-info.XXXXXX) || continue
                 { ls -ldh "$selected"; [ ! -f "$selected" ] || file "$selected" 2>/dev/null || true; } > "$tmp"
@@ -272,6 +272,25 @@ toolchain_check() { tmp=$(mktemp /tmp/kixu-check.XXXXXX) || return; kixu-check >
 system_info() { tmp=$(mktemp /tmp/kixu-info.XXXXXX) || return; kixu-info > "$tmp" 2>&1; show_file "$tmp"; rm -f "$tmp"; }
 help_screen() { show_message "KEYBOARD\n\nUP / DOWN  Navigate menus\nENTER      Select\nESC        Go back\n\nProjects: $PROJECTS\nConfig: $CONFIG_DIR\nHolyC: kixu-holyc --run file.hc (HCC AOT compiler).\n\nBattery and USB details depend on kernel hardware reporting."; }
 load_theme
+launch_vim() {
+    clear
+    if [ -x /usr/local/bin/kixu-vim ]; then
+        /usr/local/bin/kixu-vim "$@"
+        result=$?
+    else
+        printf 'Kixu: Vim launcher is missing.\n' > /dev/tty
+        result=127
+    fi
+    if [ "$result" -ne 0 ]; then
+        printf '\nVim could not complete (exit %s).\n' "$result" > /dev/tty
+        printf 'Check /usr/bin/vim and run kixu-vim from the normal shell.\n' > /dev/tty
+        printf 'Press Enter to return to Terminal Studio...' > /dev/tty
+        IFS= read -r _ < /dev/tty
+    fi
+    clear
+    return "$result"
+}
+
 while :; do
     choice=$(dialog_menu --menu "\n\Zb\Z6A focused workspace for C and C++ development.\Zn\n\nSelect a workspace tool." 23 82 12 \
         "1" "Open Vim editor" "2" "Create a new C project" "3" "Create a new C++ project" \
@@ -281,7 +300,7 @@ while :; do
         "11" "GCC / G++ Toolchain Check" "12" "System Information" \
         "13" "Keyboard shortcuts and Help" "14" "Exit to normal shell" 2>&1 >/dev/tty) || break
     case "$choice" in
-        1) clear; vim ;; 2) make_project C hello-c ;; 3) make_project C++ hello-cpp ;;
+        1) launch_vim ;; 2) make_project C hello-c ;; 3) make_project C++ hello-cpp ;;
         4) make_project HolyC hello-holyc ;; 5) file_manager "$HOME" ;;
         6) project_explorer ;; 7) build_project ;; 8) run_project ;;
         9) monitor_system ;; 10) theme_settings ;; 11) toolchain_check ;;
