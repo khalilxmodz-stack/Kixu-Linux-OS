@@ -20,7 +20,7 @@ printf '%s\n' "$@" >> "$KIXU_VIM_TEST_MARKER"
 FAKE_VIM
 chmod 0755 "$TMP/fake-vim"
 
-script -q -e -c "HOME='$TMP/home' TERM=linux KIXU_VIM_BIN='$TMP/fake-vim' KIXU_VIM_TEST_MARKER='$TMP/marker' '$LAUNCHER' sample.c" /dev/null >/dev/null
+script -q -e -c "HOME='$TMP/home' TERM=linux KIXU_VIM_BIN='$TMP/fake-vim' KIXU_VIM_TEST_MARKER='$TMP/marker' sh '$LAUNCHER' sample.c" /dev/null >/dev/null
 grep -Fqx 'tty-ok' "$TMP/marker"
 grep -Fqx 'sample.c' "$TMP/marker"
 
