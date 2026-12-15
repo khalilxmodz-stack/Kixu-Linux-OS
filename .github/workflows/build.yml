@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: kixu-linux-main-${{ github.sha }}
+  group: kixu-linux-main
   cancel-in-progress: true
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install ISO build dependencies
         run: |
@@ -28,10 +28,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends build-essential cmake git mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86 dialog
 
       - name: Cache SliTaz build workspace
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .build-workspace
-          key: slitaz-cooking-x86_64-${{ runner.os }}-v1
+          key: slitaz-cooking-x86_64-${{ runner.os }}-v2
 
       - name: Validate repository scripts
         run: sh scripts/check-source.sh
@@ -63,7 +63,7 @@ jobs:
 
       - name: Upload Kixu ISO and build metadata
         if: always() && hashFiles('dist/*.iso') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Kixu-Linux-Alpha-0.2-x86_64
           path: |
@@ -73,3 +73,10 @@ jobs:
             dist/qemu-boot.log
           if-no-files-found: error
           retention-days: 14
+
+      - name: Normalize build workspace ownership for cache save
+        if: always()
+        run: |
+          if [ -d .build-workspace ]; then
+            sudo chown -R "$(id -u):$(id -g)" .build-workspace
+          fi
