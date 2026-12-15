@@ -78,7 +78,10 @@ fi
 mkdir -p "$TMP_VERIFY/rootfs"
 if ! (
     cd "$TMP_VERIFY/rootfs"
-    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet          usr/bin/hcc          usr/include/tos.HH          usr/lib/libtos.a          usr/share/doc/hcc/COPYING
+    xz -dc "$TMP_VERIFY/rootfs.xz" | cpio -id --quiet          usr/bin/hcc          usr/include/tos.HH          usr/lib/libtos.a          usr/share/doc/hcc/COPYING \\
+          etc/init.d/local.sh \\
+          etc/profile.d/kixu-autostart.sh \\
+          usr/local/bin/kixu-login
 ); then
     echo "ERROR: could not inspect the compressed SliTaz root filesystem." >&2
     exit 1
@@ -90,6 +93,17 @@ for item in usr/bin/hcc usr/include/tos.HH usr/lib/libtos.a usr/share/doc/hcc/CO
         exit 1
     fi
 done
+
+for item in etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login; do
+    if [ ! -s "$TMP_VERIFY/rootfs/$item" ]; then
+        echo "ERROR: Kixu automatic console startup file missing from ISO rootfs: /$item" >&2
+        exit 1
+    fi
+done
+if [ ! -x "$TMP_VERIFY/rootfs/usr/local/bin/kixu-login" ] || [ ! -x "$TMP_VERIFY/rootfs/etc/init.d/local.sh" ]; then
+    echo "ERROR: Kixu console startup scripts are not executable in the ISO rootfs." >&2
+    exit 1
+fi
 
 MD5=$(basename "${ISO%.iso}.md5")
 if ! (cd "$DIST" && md5sum -c "$MD5"); then
