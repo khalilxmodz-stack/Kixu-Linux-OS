@@ -37,9 +37,10 @@ menuentry "Kixu Linux - Live" {
 }
 GRUB
 
-# This hybrid ISO's ISO9660 session begins at sector 16 and its file extents
-# carry the same 16-sector displacement. Load both values before editing;
-# otherwise xorriso mistakes the boot/system area for an empty ISO.
+# Metier's source image has its ISO9660 session at sector 16 and its file
+# extents displaced by 16 sectors. These options apply only while reading
+# that source image. xorriso writes a normalized output image, which it
+# subsequently reopens at its normal session start.
 if ! xorriso -load sbsector 16 -displacement 16 \
     -indev "$ISO" -outdev "$PATCHED" \
     -map "$WORK/grub.cfg" /boot/grub/grub.cfg \
@@ -54,10 +55,10 @@ if [ "$PATCHED_BYTES" -lt 8000000 ]; then
     exit 1
 fi
 
-# Prove the patched session is readable at its hybrid offset and carries the
-# intended GRUB lookup before replacing the original artifact.
-if ! xorriso -load sbsector 16 -displacement 16 -osirrox on \
-    -indev "$PATCHED" -extract /boot/grub/grub.cfg "$WORK/checked-grub.cfg" >/dev/null; then
+# Prove the normalized patched ISO can be reopened and carries the intended
+# GRUB lookup before replacing the original artifact.
+if ! xorriso -osirrox on -indev "$PATCHED" \
+    -extract /boot/grub/grub.cfg "$WORK/checked-grub.cfg" >/dev/null; then
     echo "ERROR: cannot read GRUB config from the patched ISO session." >&2
     exit 1
 fi
