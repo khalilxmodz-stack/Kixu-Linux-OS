@@ -4,7 +4,7 @@
 [ -t 0 ] && [ -t 1 ] || return 0
 
 case "$(tty 2>/dev/null)" in
-    /dev/tty1|/dev/ttyS0) ;;
+    /dev/tty0|/dev/tty1|/dev/ttyS0) ;;
     *) return 0 ;;
 esac
 
