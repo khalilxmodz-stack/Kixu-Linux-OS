@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Patch the BIOS El Torito GRUB early-config to locate the kernel file."""
+"""Patch BIOS GRUB to locate the kernel and explicitly load Kixu's menu."""
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
 EARLY_OPEN = 'cat > "$_gdir/early.cfg" <<EOT'
-NEW_EARLY = (
-    r"search --no-floppy --file --set=root /boot/bzImage "
-    r"&& set prefix=(\$root)/boot/grub"
-)
+NEW_EARLY_LINES = [
+    r"search --no-floppy --file --set=root /boot/bzImage",
+    r"set prefix=(\$root)/boot/grub",
+    r"configfile (\$root)/boot/grub/grub.cfg",
+]
 
 
 def main() -> int:
@@ -37,22 +38,24 @@ def main() -> int:
         raise RuntimeError("Could not find the end of the BIOS early.cfg heredoc")
     end = endings[0]
 
-    # Replace the complete embedded config. The kernel is stored at /boot/bzImage
-    # in the final ISO; Metier's stock /@slitaz build-tree path is not present there.
+    # The boot core must locate the kernel on the final ISO, set the matching
+    # GRUB prefix, and explicitly load the menu. Do not rely on implicit normal-mode lookup.
     newline = "\r\n" if lines[start].endswith("\r\n") else "\n"
-    desired = NEW_EARLY + newline
-    previous = "".join(lines[start + 1:end])
-    if previous == desired:
-        print("BIOS El Torito early.cfg already searches for /boot/bzImage")
+    desired_lines = [line + newline for line in NEW_EARLY_LINES]
+    previous_lines = [line.rstrip("\r\n") for line in lines[start + 1:end]]
+    if previous_lines == NEW_EARLY_LINES:
+        print("BIOS El Torito early.cfg already loads /boot/grub/grub.cfg explicitly")
     else:
-        lines[start + 1:end] = [desired]
-        print("Replaced BIOS El Torito early.cfg with a direct /boot/bzImage search")
+        lines[start + 1:end] = ["".join(desired_lines)]
+        print("Replaced BIOS El Torito early.cfg with explicit kernel search and configfile")
 
-    early = "".join(lines[start + 1:end])
-    expected_search = "search --no-floppy --file --set=root /boot/bzImage"
-    if early.count(expected_search) != 1:
-        raise RuntimeError("The BIOS early config must search /boot/bzImage exactly once")
-    if "@slitaz" in early or "GRUB_MARK" in early or "SLITAZ_KIXU_LINUX_X86_64" in early:
+    early_lines = [
+        line.rstrip("\r\n") for line in lines[start + 1:end]
+    ]
+    if early_lines != NEW_EARLY_LINES:
+        raise RuntimeError("BIOS early.cfg does not match the expected three-command boot sequence")
+    if any("@slitaz" in line or "GRUB_MARK" in line or "SLITAZ_KIXU_LINUX_X86_64" in line
+           for line in early_lines):
         raise RuntimeError("A stale build-tree or volume-label search remains in BIOS early.cfg")
 
     output_matches = [
@@ -80,20 +83,14 @@ def main() -> int:
     ]
     if len(module_matches) != 1:
         raise RuntimeError(
-            "Expected one BIOS grub-mkimage module line containing search_fs_file; found "
+            "Expected one BIOS grub-mkimage module line containing search_fs_file and configfile; found "
             + str(len(module_matches))
         )
 
-    module_index = module_matches[0]
-    if "search_fs_file" not in lines[module_index]:
-        raise RuntimeError("search_fs_file is missing from the BIOS GRUB module list")
-
     updated = "".join(lines)
-    if "@slitaz" in early or "GRUB_MARK" in early:
-        raise RuntimeError("Old build-tree paths remain in BIOS early.cfg")
     path.write_text(updated, encoding="utf-8")
-    print("Verified BIOS early.cfg searches for the actual kernel path /boot/bzImage.")
-    print("Verified the BIOS El Torito search_fs_file module is included.")
+    print("Verified the BIOS GRUB kernel search, prefix, and explicit configfile command.")
+    print("Verified search_fs_file and configfile are included in the BIOS GRUB module list.")
     return 0
 
 
