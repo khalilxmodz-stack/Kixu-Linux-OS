@@ -25,7 +25,7 @@ jobs:
       - name: Install ISO build dependencies
         run: |
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
-          sudo apt-get install -y --no-install-recommends build-essential cmake git mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86 dialog
+          sudo apt-get install -y --no-install-recommends build-essential cmake git mercurial curl cpio gzip xz-utils xorriso mtools qemu-system-x86 dialog util-linux
 
       - name: Cache SliTaz build workspace
         uses: actions/cache@v6
@@ -44,6 +44,9 @@ jobs:
 
       - name: Validate Kixu Terminal Studio
         run: sh tests/test-ui.sh
+
+      - name: Test Vim interactive terminal attachment
+        run: sh tests/test-vim-launch.sh
 
       - name: Validate HolyC editor and launcher integration
         run: sh tests/test-holyc.sh
