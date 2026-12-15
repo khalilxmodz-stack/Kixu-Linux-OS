@@ -8,9 +8,9 @@ UI="$ROOT/overlay/usr/local/bin/kixu-ui"; LAUNCHER="$ROOT/overlay/usr/local/bin/
 sh -n "$UI"; sh -n "$LAUNCHER"; sh -n "$AUTOLOGIN"; sh -n "$LOCAL_INIT"; sh -n "$PROFILE"
 [ -f "$AUTOLOGIN" ] && [ -f "$LOCAL_INIT" ] && [ -f "$PROFILE" ] || { echo "Kixu live-console startup files are missing." >&2; exit 1; }
 grep -Fq "getty -n -l /usr/local/bin/kixu-login" "$LOCAL_INIT"
-grep -Fq "/dev/tty1|/dev/ttyS0" "$PROFILE"
+grep -Fq "/dev/tty0|/dev/tty1|/dev/ttyS0" "$PROFILE"
 grep -Fq "/usr/local/bin/kixu" "$PROFILE"
-grep -Fq "su -l \"$live_user\" -c" "$AUTOLOGIN"
+grep -Fq 'su -l "$live_user" -c' "$AUTOLOGIN"
 grep -q 'screen_color = (WHITE,BLACK' "$THEME"
 grep -q 'dialog_color = (WHITE,BLACK' "$THEME"
 grep -q 'title_color = (CYAN,BLACK' "$THEME"
