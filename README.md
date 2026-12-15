@@ -18,7 +18,7 @@ kixu
 
 ### Main menu
 
-- **Vim** — launch the Vim editor.
+- **Vim** — launch the full Vim editor through `kixu-vim`, which attaches stdin/stdout directly to the active console, restores sane terminal settings on exit, and reports launch errors instead of hiding them. The same launcher is used by File Manager's **Edit in Vim** action.
 - **C / C++ project creation** — starter source files and Makefiles in \`~/projects\`.
 - **File Manager** — interactive folder navigation, hidden-file visibility, create files/folders, preview/edit in Vim, copy, move, rename, delete with confirmation, and file details.
 - **Project Explorer** — inspect projects and open project files.
@@ -35,7 +35,7 @@ Use Up/Down to move, Enter to select, and Escape to return. Choose **Exit to nor
 
 ## Development tools
 
-- Full Vim editor with a dark, C/C++-friendly default profile (line numbers, syntax highlighting, indentation, search)
+- Full Vim editor with a dark, C/C++-friendly default profile (line numbers, syntax highlighting, indentation, search), launched through a dedicated interactive-TTY wrapper
 - GCC/G++ 6.3 from the SliTaz toolchain for compatibility
 - GCC/G++ 8.3 installed side-by-side (`gcc-83`, `g++-83`) and used by new C/C++ templates
 - Make and Binutils
@@ -43,11 +43,15 @@ Use Up/Down to move, Enter to select, and Escape to return. Choose **Exit to nor
 - Dialog for the terminal interface
 - C and C++ starter templates
 
+### Vim launch troubleshooting
+
+From Terminal Studio, choose **Open Vim editor** and press `i` to enter insert mode; press `Esc`, type `:q`, then press Enter to return. File Manager's **Edit in Vim** uses the same console-aware launcher. From the normal shell, run `kixu-vim` to start Vim directly. The build tests that the launcher receives a real controlling TTY, not merely that the Vim executable exists.
+
 ## Boot and USB
 
 - x86_64 hybrid ISO built using SliTaz Metier.
 - The live image automatically opens Kixu Terminal Studio on the primary text console after creating the live user. Choosing **Exit to normal shell** returns to the Linux shell; the other virtual terminals remain available for recovery.
-- GitHub Actions source checks, C/C++ sample compilation, HCC build and tests, terminal UI validation, ISO validation, and QEMU BIOS serial-console smoke test.
+- GitHub Actions source checks, C/C++ sample compilation, HCC build and tests, terminal UI validation, a pseudo-terminal Vim launch regression test, ISO validation, and QEMU BIOS serial-console smoke test.
 - USB installation with persistent \`/home\` via SliTaz Tazinst Frugal mode.
 
 Writing a live ISO to USB does not by itself preserve files. A separate Frugal installation is required and erases the selected USB disk. Read [docs/usb-persistence.md](docs/usb-persistence.md) first.
@@ -62,6 +66,7 @@ sudo apt-get install -y build-essential cmake git mercurial curl cpio gzip xz-ut
 sh scripts/check-source.sh
 sh tests/test-samples.sh
 sh tests/test-ui.sh
+sh tests/test-vim-launch.sh
 sh scripts/build-holyc.sh
 sh tests/test-holyc.sh
 sh scripts/build-iso.sh
