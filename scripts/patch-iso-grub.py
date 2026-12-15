@@ -24,7 +24,7 @@ terminal_output serial console
 
 menuentry "Kixu Linux - Live" {
     echo "Loading Kixu Linux..."
-    linux /boot/bzImage rw root=/dev/null autologin loglevel=7 console=tty0 console=ttyS0,115200
+    linux /boot/bzImage rw root=/dev/null loglevel=7 console=ttyS0,115200 console=tty0
     initrd /boot/rootfs.gz
 }
 """
