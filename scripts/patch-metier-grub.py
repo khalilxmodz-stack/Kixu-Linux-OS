@@ -88,6 +88,21 @@ def main() -> int:
             + str(len(module_matches))
         )
 
+    module_index = module_matches[0]
+    # Kixu's GRUB menu selects the serial terminal. The BIOS core must embed
+    # both modules or GRUB prints "can't find command serial" at every boot.
+    for module in ("serial", "terminal"):
+        module_tokens = lines[module_index].replace("\\\\", " ").split()
+        if module not in module_tokens:
+            lines[module_index] = lines[module_index].replace(
+                "configfile", "configfile " + module, 1
+            )
+
+    module_tokens = lines[module_index].replace("\\\\", " ").split()
+    for module in ("search_fs_file", "configfile", "serial", "terminal"):
+        if module not in module_tokens:
+            raise RuntimeError("Required BIOS GRUB module is missing: " + module)
+
     updated = "".join(lines)
     path.write_text(updated, encoding="utf-8")
     print("Verified the BIOS GRUB kernel search, prefix, and explicit configfile command.")
