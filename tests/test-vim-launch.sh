@@ -28,7 +28,7 @@ grep -Fq 'KIXU_REAL_VIM_TTY_OK' "$TMP/real-vim.txt" || {
 # Simulate a user vimrc that makes the first Vim process abort. The wrapper
 # must remember the bad config and retry the same editor in clean mode.
 mkdir -p "$TMP/fallback-home"
-: > "$TMP/fallback-home/.vimrc"
+printf '" test config that triggers the fallback path\n' > "$TMP/fallback-home/.vimrc"
 cat > "$TMP/fake-vim" <<'FAKE_VIM'
 #!/bin/sh
 [ -t 0 ] && [ -t 1 ] || exit 91
