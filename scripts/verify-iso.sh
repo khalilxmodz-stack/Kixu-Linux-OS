@@ -96,13 +96,13 @@ if ! grep -Fq 'tty1::respawn:/sbin/getty -n -l /usr/local/bin/kixu-login 38400 t
     exit 1
 fi
 
-for item in etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login; do
+for item in etc/init.d/local.sh etc/profile.d/kixu-autostart.sh usr/local/bin/kixu-login usr/local/bin/kixu-vim; do
     if [ ! -s "$TMP_VERIFY/rootfs/$item" ]; then
         echo "ERROR: Kixu automatic console startup file missing from ISO rootfs: /$item" >&2
         exit 1
     fi
 done
-if [ ! -x "$TMP_VERIFY/rootfs/usr/local/bin/kixu-login" ] || [ ! -x "$TMP_VERIFY/rootfs/etc/init.d/local.sh" ]; then
+if [ ! -x "$TMP_VERIFY/rootfs/usr/local/bin/kixu-login" ] || [ ! -x "$TMP_VERIFY/rootfs/usr/local/bin/kixu-vim" ] || [ ! -x "$TMP_VERIFY/rootfs/etc/init.d/local.sh" ]; then
     echo "ERROR: Kixu console startup scripts are not executable in the ISO rootfs." >&2
     exit 1
 fi
