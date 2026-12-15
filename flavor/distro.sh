@@ -26,6 +26,30 @@ for command in kixu kixu-ui kixu-info kixu-check kixu-save kixu-holyc kixu-login
     chmod 0755 "$ROOTFS/usr/local/bin/$command"
 done
 
+# SliTaz system.sh rewrites the tty1 getty to the kernel-selected console.
+# Set the VGA getty to launch Kixu so the live image opens the workspace
+# instead of stopping at a text login prompt.
+if [ ! -f "$ROOTFS/etc/inittab" ]; then
+    echo "Kixu build error: /etc/inittab is missing from the root filesystem." >&2
+    exit 1
+fi
+INITTAB_TMP=$(mktemp "$ROOTFS/etc/inittab.kixu.XXXXXX")
+if ! awk '
+    /^tty1::respawn:/ {
+        print "tty1::respawn:/sbin/getty -n -l /usr/local/bin/kixu-login 38400 tty1 linux"
+        found++
+        next
+    }
+    { print }
+    END { if (found != 1) exit 1 }
+' "$ROOTFS/etc/inittab" > "$INITTAB_TMP"; then
+    rm -f "$INITTAB_TMP"
+    echo "Kixu build error: could not locate exactly one tty1 getty in /etc/inittab." >&2
+    exit 1
+fi
+chmod 0644 "$INITTAB_TMP"
+mv "$INITTAB_TMP" "$ROOTFS/etc/inittab"
+
 if [ -f "$ROOTFS/etc/init.d/local.sh" ]; then
     chmod 0755 "$ROOTFS/etc/init.d/local.sh"
 else
