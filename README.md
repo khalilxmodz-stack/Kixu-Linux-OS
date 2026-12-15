@@ -46,6 +46,7 @@ Use Up/Down to move, Enter to select, and Escape to return. Choose **Exit to nor
 ## Boot and USB
 
 - x86_64 hybrid ISO built using SliTaz Metier.
+- The live image automatically opens Kixu Terminal Studio on the primary text console after creating the live user. Choosing **Exit to normal shell** returns to the Linux shell; the other virtual terminals remain available for recovery.
 - GitHub Actions source checks, C/C++ sample compilation, HCC build and tests, terminal UI validation, ISO validation, and QEMU BIOS serial-console smoke test.
 - USB installation with persistent \`/home\` via SliTaz Tazinst Frugal mode.
 
